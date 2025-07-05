@@ -1,0 +1,5 @@
+.contenedor-filtros__filtro {
+    width: 400px;
+    max-width: 100%;
+    flex-grow: 1;
+}

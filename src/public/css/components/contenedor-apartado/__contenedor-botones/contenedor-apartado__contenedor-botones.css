@@ -1,0 +1,5 @@
+.contenedor-apartado__contenedor-botones {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

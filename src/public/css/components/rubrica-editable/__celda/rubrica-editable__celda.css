@@ -1,0 +1,7 @@
+.rubrica-editable__celda {
+    border: 1px solid black;
+    border-collapse: collapse;
+    text-align: center;
+    vertical-align: baseline;
+    padding: 6px 12px;
+}

@@ -1,0 +1,5 @@
+.formulario-datos__mensaje-error {
+    display: flex;
+    color: red;
+    font-size: 14px;
+}

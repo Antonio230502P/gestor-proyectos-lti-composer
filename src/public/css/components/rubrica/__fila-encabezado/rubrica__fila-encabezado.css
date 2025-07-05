@@ -1,0 +1,13 @@
+.rubrica__fila-encabezado {
+    background-color: #be221f;
+    color: white;
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+@media screen and (max-width: 866px) {
+    .rubrica__fila-encabezado {
+        text-align: left;
+    }
+}

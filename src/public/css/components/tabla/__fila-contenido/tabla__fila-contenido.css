@@ -1,0 +1,13 @@
+/* Color para las filas impares */
+.tabla__fila-contenido:nth-child(odd) {
+    background-color: #eee;
+}
+
+/* Color para las filas pares */
+.tabla__fila-contenido:nth-child(even) {
+    background-color: white;
+}
+
+.tabla__fila-contenido:hover {
+    background-color: #e6e5e5;
+}

@@ -1,0 +1,7 @@
+.tabla__contenedor-botones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 40px;
+    margin: 0 auto;
+}

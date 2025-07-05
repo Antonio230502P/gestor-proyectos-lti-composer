@@ -1,0 +1,13 @@
+.criterio__nombre-criterio {
+    font-weight: bold;
+}
+
+.criterio__nombre-criterio::before {
+    content: "Criterio: ";
+}
+
+@media screen and (max-width: 510px) {
+    .criterio__nombre-criterio{
+        justify-content: center;
+    }
+}

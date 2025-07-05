@@ -1,0 +1,19 @@
+{
+    "name": "esti/gestor-proyectos-lti",
+    "description": "Gestor de los proyectos terminales de los alumnos de la Escuela Superior de Tizayuca (EsTi) de la Universidad Autónoma del Estado de Hidalgo (UAEH) pertenecientes a la Licenciatura en Tecnologías de la Información (LTI)",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "Esti\\GestorProyectosLti\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Antonio Zarate Rosas",
+            "email": "azr230502@gmail.com"
+        }
+    ],
+    "require": {
+        "phpmailer/phpmailer": "^6.10"
+    }
+}

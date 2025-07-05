@@ -1,0 +1,7 @@
+.contenedor-input__boton-ojito {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-25%);
+    right: 25px;
+    cursor: pointer;
+}

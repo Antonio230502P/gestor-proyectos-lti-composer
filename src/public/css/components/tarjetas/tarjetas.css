@@ -1,0 +1,10 @@
+.tarjetas {
+    list-style: none;
+    display: flex;
+    padding: 0;
+    box-sizing: border-box;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 30px 0;
+}

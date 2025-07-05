@@ -1,0 +1,9 @@
+.contenedor-apartado__apartado {
+    margin: 0;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.contenedor-apartado__apartado::before {
+    content: "Apartado: ";
+}

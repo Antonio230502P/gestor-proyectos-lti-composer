@@ -1,0 +1,7 @@
+.rubrica__contenedor-calificacion{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 20px;
+    align-items: center;
+}

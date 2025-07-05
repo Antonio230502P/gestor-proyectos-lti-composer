@@ -1,0 +1,6 @@
+.apartado__separador {
+    border: none;
+    height: 3px;
+    background-color: black;
+    margin: 20px 0;
+}

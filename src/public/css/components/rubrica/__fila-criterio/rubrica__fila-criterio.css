@@ -1,0 +1,13 @@
+/* Color para las filas impares */
+.rubrica__fila-criterio:nth-child(odd) {
+    background-color: #eee;
+}
+
+/* Color para las filas pares */
+.rubrica__fila-criterio:nth-child(even) {
+    background-color: white;
+}
+
+.rubrica__fila-criterio:hover {
+    background-color: #e6e5e5;
+}

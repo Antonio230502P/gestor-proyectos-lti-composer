@@ -1,0 +1,5 @@
+.rubrica__celda {
+    padding: 10px 15px;
+    border: 1px solid black;
+    border-collapse: collapse;
+}

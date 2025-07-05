@@ -1,0 +1,6 @@
+.contenedor-radiobuttons {
+    display: flex;
+    margin-bottom: 15px;
+    gap: 30px;
+    align-items: center;
+}

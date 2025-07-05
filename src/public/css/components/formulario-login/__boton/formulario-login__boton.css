@@ -1,0 +1,58 @@
+.formulario-login__boton {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    color: black;
+    padding: 12px;
+    border: none;
+    font-size: 17px;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+    text-transform: uppercase;
+    font-weight: bold;
+    overflow: hidden;
+    position: relative;
+    z-index: 1; 
+}
+
+.formulario-login__boton::before {
+    content: "";
+    background-color: #841816;
+    transform: translateX(-100%);
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    left: 0;
+    transition: all 0.3s;
+    z-index: -1;
+}
+
+.formulario-login__boton::after {
+    content: "";
+    background-color: #841816;
+    transform: translateX(100%);
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    left: 0;
+    transition: all 0.3s;
+    z-index: -1;
+}
+
+.formulario-login__boton:hover {
+    background-color: #841816;
+}
+
+.formulario-login__boton:hover::before {
+    transform: translateX(0);
+}
+
+.formulario-login__boton:hover::after {
+    transform: translateX(0);
+}

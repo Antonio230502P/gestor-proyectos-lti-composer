@@ -1,0 +1,6 @@
+.contenedor-edicion-objetivos {
+    display: flex;
+    justify-content: space-between;
+    max-width: 330px;
+    align-items: center;
+}

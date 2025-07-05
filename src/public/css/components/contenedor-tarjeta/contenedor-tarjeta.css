@@ -1,0 +1,16 @@
+.contenedor-tarjeta {
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    overflow-x: auto;
+}
+
+@media screen and (max-width: 768px) {
+    .contenedor-tarjeta {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+}

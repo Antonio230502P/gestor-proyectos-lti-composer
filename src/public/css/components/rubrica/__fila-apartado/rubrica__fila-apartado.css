@@ -1,0 +1,13 @@
+.rubrica__fila-apartado {
+    background-color: #841816;
+    color: white;
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+@media screen and (max-width: 866px) {
+    .rubrica__fila-apartado {
+        text-align: left;
+    }
+}

@@ -1,0 +1,23 @@
+RewriteEngine On
+
+# Redirigir todas las solicitudes a src/public/index.php
+RewriteRule ^$ src/public/index.php [L]
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-l
+
+# Todo lo que haya después de la URL principal, se guardara en la variable $_GET["parametros"]
+RewriteRule ^(.*)$ src/public/index.php?parametros=$1 [L,QSA]
+
+# Denegar acceso a la carpeta logs
+RewriteRule ^src/Logs/ - [F,L]
+
+#Denegar acceso a la carpeta config
+RewriteRule ^src/Config/ - [F,L]
+
+#Denegar acceso a la carpeta core
+RewriteRule ^src/Core/ - [F,L]
+
+#Denegar acceso a la carpeta app
+RewriteRule ^src/App/ - [F,L]

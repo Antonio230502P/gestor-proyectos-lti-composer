@@ -1,0 +1,6 @@
+.contenedor-input__mensaje-error{
+    display: flex;
+    color: red;
+    margin: 3px 0px 0px 20px;
+    font-size: 14px;
+}

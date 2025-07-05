@@ -1,0 +1,7 @@
+.recursos{
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 30px 0 10px 0;
+}

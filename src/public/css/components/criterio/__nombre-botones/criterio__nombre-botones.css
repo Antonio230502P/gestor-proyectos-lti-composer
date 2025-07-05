@@ -1,0 +1,4 @@
+.criterio__nombre-botones{
+    display: flex;
+    flex-direction: column;
+}
