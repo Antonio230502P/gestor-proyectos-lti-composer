@@ -1,139 +1,157 @@
 (() => {
-    document.addEventListener("DOMContentLoaded", () => {
-        const formularioRubrica = document.querySelector("[data-formulario]")
-        let sumaMayor = 0
-        let sumaObtenida = 0
-        let calificacion = 0
-        const urlActual = new URL(window.location)
-        const idProyecto = urlActual.searchParams.get("id")
-        const criterios = document.querySelectorAll("[data-criterio]")
-        const radioButtons = document.querySelectorAll("input[type='radio']")
-        const inputCalificacion = document.querySelector("[data-inputCalificacion]")
-        const semestre = document.querySelector("[data-semestre]").value
-        const profesor = document.querySelector("[data-profesor]").value
-        const multiplicacionPonderaciones = document.querySelector("[data-multiplicacionPonderaciones]").value
+  document.addEventListener("DOMContentLoaded", () => {
+    const formularioRubrica = document.querySelector("[data-formulario]");
+    let calificacion = 0;
+    const urlActual = new URL(window.location);
+    const idProyecto = urlActual.searchParams.get("id");
+    const criterios = document.querySelectorAll("[data-criterio]");
+    const radioButtons = document.querySelectorAll("input[type='radio']");
+    const inputCalificacion = document.querySelector(
+      "[data-inputCalificacion]"
+    );
+    const semestre = document.querySelector("[data-semestre]").value;
+    const profesor = document.querySelector("[data-profesor]").value;
+    const multiplicacionPonderaciones = document.querySelector(
+      "[data-multiplicacionPonderaciones]"
+    ).value;
 
-        formularioRubrica.onsubmit = async e => {
-            e.preventDefault()
-            calificacion = calcularCalificacion()
+    formularioRubrica.onsubmit = async (e) => {
+      e.preventDefault();
+      calificacion = calcularCalificacion();
 
-            let confirmarRegistroCalificacion = await swal({
-                "title": "Confirmar",
-                "text": `¿Está seguro de subir la calificación de ${calificacion} al proyecto? Una vez confirmada la calificación, ya no habrá futuras modificaciones.`,
-                "icon": `warning`
-            })
+      let confirmarRegistroCalificacion = await swal({
+        title: "Confirmar",
+        text: `¿Está seguro de subir la calificación de ${calificacion} al proyecto? Una vez confirmada la calificación, ya no habrá futuras modificaciones.`,
+        icon: `warning`,
+      });
 
-            if (confirmarRegistroCalificacion) {
-                const datos = new FormData()
-                datos.append("proyecto", idProyecto)
-                datos.append("semestre", semestre)
-                datos.append("profesor", profesor)
-                datos.append("calificacion", calificacion)
-                let peticion = await fetch("evaluacion/registrarCalificacion", {
-                    method: "POST",
-                    body: datos
-                })
+      if (confirmarRegistroCalificacion) {
+        const datos = new FormData();
+        datos.append("proyecto", idProyecto);
+        datos.append("semestre", semestre);
+        datos.append("profesor", profesor);
+        datos.append("calificacion", calificacion);
+        let peticion = await fetch("evaluacion/registrarCalificacion", {
+          method: "POST",
+          body: datos,
+        });
 
-                let calificacionRegistradaCorrectamente = await peticion.json()
-                if (calificacionRegistradaCorrectamente) {
-                    await swal({
-                        "title": "Éxito",
-                        "text": "Calificación registrada correctamente.",
-                        "icon": "success"
-                    })
-                    window.location.href = `proyecto?id=${idProyecto}`
-                }
-                else {
-                    swal({
-                        "title": "Error",
-                        "text": "Ocurrió un error al tratar de registrar la calificación. Por favor intentelo de nuevo más tarde.",
-                        "icon": "error"
-                    })
-                }
-            }
+        let calificacionRegistradaCorrectamente = await peticion.json();
+        if (calificacionRegistradaCorrectamente) {
+          await swal({
+            title: "Éxito",
+            text: "Calificación registrada correctamente.",
+            icon: "success",
+          });
+          window.location.href = `proyecto?id=${idProyecto}`;
+        } else {
+          swal({
+            title: "Error",
+            text: "Ocurrió un error al tratar de registrar la calificación. Por favor intentelo de nuevo más tarde.",
+            icon: "error",
+          });
         }
+      }
+    };
 
-        const calcularCalificacion = () => {
-            if (multiplicacionPonderaciones == "1") {
-                sumaMayor = 0
-                sumaObtenida = 0
+    const obtenerMayorPuntaje = (opciones) => {
+      let mayor = 0;
+      for (let opcion of opciones) {
+        const valor = parseFloat(opcion.value);
+        if (valor > mayor) mayor = valor;
+      }
+      return mayor;
+    };
 
-                criterios.forEach(criterio => {
-                    let mayorPuntajeCriterio = 0
-                    const opciones = criterio.querySelectorAll("input[type='radio']")
-                    const ponderacion = parseFloat(criterio.querySelector("input[type='hidden']").value)
+    const obtenerValorFormulario = (campo, defecto = "0") => {
+      const valor = formularioRubrica[campo].value;
+      return valor === "" ? defecto : valor;
+    };
 
-                    for (let i = 0; i < opciones.length; i++) {
-                        if (parseFloat(opciones[i].value) > mayorPuntajeCriterio)
-                            mayorPuntajeCriterio = parseFloat(opciones[i].value)
-                    }
-                    sumaMayor += mayorPuntajeCriterio * ponderacion
-                })
+    const calcularPorCriteriosSimples = () => {
+      let sumaMayor = 0,
+        sumaObtenida = 0;
+      criterios.forEach((criterio) => {
+        const opciones = criterio.querySelectorAll("input[type='radio']");
+        const ponderacion = parseFloat(
+          criterio.querySelector("input[type='hidden']").value
+        );
+        sumaMayor += obtenerMayorPuntaje(opciones) * ponderacion;
+      });
 
-                const cantidadCriterios = parseInt(document.querySelector("[data-cantidadCriterios]").value)
+      const cantidadCriterios = parseInt(
+        document.querySelector("[data-cantidadCriterios]").value
+      );
+      for (let i = 1; i <= cantidadCriterios; i++) {
+        const criterio = parseFloat(obtenerValorFormulario(`criterio${i}`));
+        const ponderacion = parseFloat(
+          obtenerValorFormulario(`ponderacion${i}`)
+        );
+        sumaObtenida += criterio * ponderacion;
+      }
 
-                for (let i = 1; i <= cantidadCriterios; i++) {
-                    let criterioActualTexto = formularioRubrica[`criterio${i}`].value == "" ? "0" : formularioRubrica[`criterio${i}`].value
-                    let ponderacionActualTexto = formularioRubrica[`ponderacion${i}`].value
+      return (sumaObtenida * 10) / sumaMayor || 0;
+    };
 
-                    sumaObtenida += parseFloat(criterioActualTexto) * parseFloat(ponderacionActualTexto)
-                }
+    const calcularPorApartados = () => {
+      let calificacionTotal = 0;
+      const apartados = new Set();
+      criterios.forEach((criterio) => apartados.add(criterio.dataset.apartado));
 
-                calificacion = sumaObtenida * 10 / sumaMayor
-                calificacion = Math.round((calificacion + Number.EPSILON) * 100) / 100
-                inputCalificacion.value = calificacion
-            } else {
-                calificacion = 0
-                const apartados = new Set();
-                criterios.forEach(criterio => apartados.add(criterio.dataset.apartado))
+      apartados.forEach((apartado) => {
+        calificacionTotal += calcularPorApartado(apartado);
+      });
 
-                apartados.forEach(apartado => {
-                    const criteriosPorApartado = document.querySelectorAll(`[data-apartado="${apartado}"]`)
+      return calificacionTotal;
+    };
 
-                    let calificacionApartado = 0
+    const calcularPorApartado = (apartado) => {
+      const criteriosPorApartado = document.querySelectorAll(
+        `[data-apartado="${apartado}"]`
+      );
+      let sumaMayor = 0,
+        sumaObtenida = 0,
+        primerNumero = 999;
+      const ponderacionApartado = parseFloat(
+        criteriosPorApartado[0].dataset.ponderacionapartado
+      );
 
-                    sumaMayor = 0
-                    sumaObtenida = 0
-                    let primerNumeroCriterio = 999
-                    let ponderacionApartado
+      criteriosPorApartado.forEach((criterio) => {
+        const opciones = criterio.querySelectorAll("input[type='radio']");
+        const ponderacion = parseFloat(
+          criterio.querySelector("input[type='hidden']").value
+        );
+        const numero = parseInt(criterio.dataset.numerocriterio);
+        if (numero < primerNumero) primerNumero = numero;
+        sumaMayor += obtenerMayorPuntaje(opciones) * ponderacion;
+      });
 
-                    criteriosPorApartado.forEach(criterio => {
-                        ponderacionApartado = parseFloat(criterio.dataset.ponderacionapartado)
-                        let mayorPuntajeCriterio = 0
-                        const opciones = criterio.querySelectorAll("input[type='radio']")
-                        const ponderacion = parseFloat(criterio.querySelector("input[type='hidden']").value)
+      const cantidad = criteriosPorApartado.length;
+      for (let i = primerNumero; i < primerNumero + cantidad; i++) {
+        const criterio = parseFloat(obtenerValorFormulario(`criterio${i}`));
+        const ponderacion = parseFloat(
+          obtenerValorFormulario(`ponderacion${i}`)
+        );
+        sumaObtenida += criterio * ponderacion;
+      }
 
-                        if(parseInt(criterio.dataset.numerocriterio) < primerNumeroCriterio)
-                            primerNumeroCriterio = parseInt(criterio.dataset.numerocriterio)
+      const calificacionApartado = (sumaObtenida * 10) / sumaMayor || 0;
+      return calificacionApartado * ponderacionApartado;
+    };
 
-                        for (let i = 0; i < opciones.length; i++) {
-                            if (parseFloat(opciones[i].value) > mayorPuntajeCriterio)
-                                mayorPuntajeCriterio = parseFloat(opciones[i].value)
-                        }
-                        sumaMayor += mayorPuntajeCriterio * ponderacion
-                    })
+    const calcularCalificacion = () => {
+      let resultado =
+        multiplicacionPonderaciones == "1"
+          ? calcularPorCriteriosSimples()
+          : calcularPorApartados();
 
-                    const cantidadCriterios = criteriosPorApartado.length
+      resultado = Math.round((resultado + Number.EPSILON) * 100) / 100;
+      inputCalificacion.value = resultado;
+      return resultado;
+    };
 
-                    let finFor = primerNumeroCriterio + cantidadCriterios
-
-                    for (let i = primerNumeroCriterio; i < finFor; i++) {
-                        let criterioActualTexto = formularioRubrica[`criterio${i}`].value == "" ? "0" : formularioRubrica[`criterio${i}`].value
-                        let ponderacionActualTexto = formularioRubrica[`ponderacion${i}`].value
-
-                        sumaObtenida += parseFloat(criterioActualTexto) * parseFloat(ponderacionActualTexto)
-                    }
-
-                    calificacionApartado = sumaObtenida * 10 / sumaMayor
-                    calificacionApartado = Math.round((calificacionApartado + Number.EPSILON) * 100) / 100
-                    calificacion += calificacionApartado * ponderacionApartado
-                })
-            }
-            calificacion = Math.round((calificacion + Number.EPSILON) * 100) / 100
-            inputCalificacion.value = calificacion
-            return calificacion
-        }
-
-        radioButtons.forEach(radioButton => radioButton.onchange = calcularCalificacion)
-    })
-})()
+    radioButtons.forEach(
+      (radioButton) => (radioButton.onchange = calcularCalificacion)
+    );
+  });
+})();

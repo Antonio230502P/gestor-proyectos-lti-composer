@@ -8,58 +8,60 @@ class App
 {
     public function __construct()
     {
-        //Controlador Método Parametros
-        $parametros = $_GET['parametros'] ?? ""; //Obtener el valor de los parametros
-        $parametros = rtrim(string: $parametros, characters: '/'); // Eliminar las diagnorales del final del parametro
-        $parametros = explode(separator: '/', string: $parametros);  //Separar el Controlador Acción y Parametros por la diagonal
+        $parametros = $this->obtenerParametros();
 
-        if (!empty($parametros[0])) {
-            // Convertir la primera letra de cada palabra a mayúsculas
-            $nombreControlador = ucwords(str_replace('-', ' ', $parametros[0]));
-            // Eliminar los espacios
-            $nombreControlador = str_replace(' ', '', $nombreControlador);
-            $nombreModelo = "{$nombreControlador}Model";
-            //Agregar la palabra Controller
-            $nombreControlador = "{$nombreControlador}Controller";
-        } else {
-            $nombreControlador = "LoginController";
-            $nombreModelo = "LoginModel";
-        }
+        [$nombreControlador, $nombreModelo] = $this->obtenerControladorYModelo($parametros);
 
         $metodo = $parametros[1] ?? null;
-        $parametros = $parametros[2] ?? null;
+        $argumento = $parametros[2] ?? null;
 
         if ($nombreControlador !== "SrcController") {
-            $namespaceControlador = "Esti\\GestorProyectosLti\\App\\Controllers\\$nombreControlador";
-
-            $controlador = new $namespaceControlador();
+            $controlador = $this->instanciarControlador($nombreControlador);
 
             if ($nombreControlador !== "SalirController") {
-                // echo $nombreModelo;
                 $controlador->cargarModelo($nombreModelo);
             }
 
-            //Si se especifica un método
-            if (!empty($metodo)) {
-                //Verificar si existe dicho método
-                if (method_exists(object_or_class: $controlador, method: $metodo)) {
-                    try {
-                        //Tratar de ejecutar el método
-                        $controlador->{$metodo}();
-                    } catch (Exception $exception) {
-                        //Indicar el error que ocurrió al tratar de ejecutar el método
-                        echo "Ocurrió un error" . $exception->getMessage() . "<br>";
-                    }
+            $this->ejecutarMetodo($controlador, $metodo, $argumento);
+        }
+    }
+
+    private function obtenerParametros(): array
+    {
+        $parametros = $_GET['parametros'] ?? "";
+        $parametros = rtrim($parametros, '/');
+        return explode('/', $parametros);
+    }
+
+    private function obtenerControladorYModelo(array $parametros): array
+    {
+        if (!empty($parametros[0])) {
+            $nombre = str_replace(' ', '', ucwords(str_replace('-', ' ', $parametros[0])));
+            return ["{$nombre}Controller", "{$nombre}Model"];
+        }
+        return ["LoginController", "LoginModel"];
+    }
+
+    private function instanciarControlador(string $nombreControlador): object
+    {
+        $namespace = "Esti\\GestorProyectosLti\\App\\Controllers\\$nombreControlador";
+        return new $namespace();
+    }
+
+    private function ejecutarMetodo(object $controlador, ?string $metodo, ?string $argumento): void
+    {
+        if (!empty($metodo)) {
+            if (method_exists($controlador, $metodo)) {
+                try {
+                    $controlador->{$metodo}($argumento);
+                } catch (Exception $e) {
+                    echo "Ocurrió un error: " . $e->getMessage() . "<br>";
                 }
-                //Indicar que el método no existe
-                else {
-                    echo "El método $metodo no existe en $controlador";
-                }
+            } else {
+                echo "El método $metodo no existe en " . get_class($controlador);
             }
-            //Si no se especifica
-            else {
-                $controlador->cargarVista();
-            }
+        } else {
+            $controlador->cargarVista();
         }
     }
 }

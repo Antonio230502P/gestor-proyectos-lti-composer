@@ -40,13 +40,12 @@
         }
 
         const tablaProyectos1 = new DataTable("[data-tablaProyectos='1']", configuracionDataTable)
-        // const tablaProyectos2 = new DataTable("[data-tablaProyectos='2']", configuracionDataTable)
 
         const normalizarTexto = texto => {
             return texto
                 .normalize("NFD") // Normaliza el texto a su forma de descomposición (NFD: Normalization Form Canonical Decomposition)
                 .replace(/[\u0300-\u036f]/g, "") // Elimina los acentos
-                .toLowerCase() // Convierte todo a minúsculas
+                .toLowerCase() // Convierte el texto a minúsculas
                 .trim(); // Elimina espacios al principio y al final
         }
 

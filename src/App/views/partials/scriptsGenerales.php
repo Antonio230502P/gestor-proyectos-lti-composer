@@ -16,3 +16,5 @@
 <script src="<?= URL ?>src/public/js/libraries/ChartJS/chart.umd.js"></script>
 <!-- SweetAlert -->
 <script src="<?= URL ?>src/public/js/libraries/SweetAlert/sweetalert.min.js"></script>
+<!-- Helpers -->
+<script src="<?= URL ?>src/public/js/helpers/helpers.js"></script>

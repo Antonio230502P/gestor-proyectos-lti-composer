@@ -46,19 +46,25 @@
                                                 <tr class="tabla__fila-contenido">
                                                     <td class="tabla__celda">
                                                         <div class="tabla__contenedor-botones">
-                                                            <button class="btn btn-warning"
-                                                                onclick="mostrar(`<?= $alumno['id'] ?>`)">
+                                                            <button
+                                                                class="btn btn-warning"
+                                                                data-boton-editar-alumno="<?= $alumno['id'] ?>"
+                                                            >
                                                                 <i class="fa fa-pencil"></i>
                                                             </button>
-                                                            <?php if ($alumno["nivel_acceso"]) { ?>
-                                                                <button class="btn btn-danger"
-                                                                    onclick="desactivar(`<?= $alumno['id'] ?>`)">
-                                                                    <i class="fa fa-close"></i>
+                                                            <?php if ($alumno["nivel_acceso"] === "I") { ?>
+                                                                <button
+                                                                    class="btn btn-primary"
+                                                                    data-boton-activar-alumno="<?= $alumno['id'] ?>"
+                                                                >
+                                                                    <i class="fa fa-check"></i>
                                                                 </button>
                                                             <?php } else { ?>
-                                                                <button class="btn btn-primary"
-                                                                    onclick="activar(`<?= $alumno['id'] ?>`)">
-                                                                    <i class="fa fa-check"></i>
+                                                                <button
+                                                                    class="btn btn-danger"
+                                                                    data-boton-desactivar-alumno="<?= $alumno['id'] ?>"
+                                                                >
+                                                                    <i class="fa fa-close"></i>
                                                                 </button>
                                                             <?php } ?>
                                                         </div>
@@ -103,7 +109,7 @@
                                     data-formulario novalidate>
 
                                     <button class="btn btn-danger"
-                                        onclick="cancelarform()"
+                                        data-boton-cancelar
                                         type="button">
                                         <i class="fa fa-arrow-circle-left"></i> Cancelar
                                     </button>
@@ -210,12 +216,12 @@
                                         <p class="formulario-datos__etiqueta">Nivel de acceso: (*):</p>
                                         <div class="contenedor-radiobuttons">
                                             <div class="botonEtiqueta">
-                                                <input type="radio" name="nivel_acceso" id="alumno" value="2" checked>
+                                                <input type="radio" name="nivel_acceso" id="alumno" value="A" checked>
                                                 <label for="alumno" class="contenedor-radiobuttons__etiqueta-radiobutton">Alumno
                                                 </label>
                                             </div>
                                             <div class="botonEtiqueta">
-                                                <input type="radio" name="nivel_acceso" id="administrador" value="4">
+                                                <input type="radio" name="nivel_acceso" id="administrador" value="AA">
                                                 <label for="administrador" class="contenedor-radiobuttons__etiqueta-radiobutton">
                                                     Administrador
                                                 </label>
@@ -277,9 +283,14 @@
                                     </div>
 
                                     <div class="contenedor-botones">
-                                        <button class="btn btn-danger" onclick="cancelarform()" type="button"
-                                            style="width: 45%;"><i class="fa fa-arrow-circle-left"></i>
-                                            Cancelar</button>
+                                        <button
+                                            class="btn btn-danger"
+                                            data-boton-cancelar
+                                            style="width: 45%;"
+                                        >
+                                            <i class="fa fa-arrow-circle-left"></i>
+                                            Cancelar
+                                        </button>
                                         <button class="btn btn-success" type="submit" name="guardar"
                                             style="width: 45%;"><i class="fa fa-save"></i>
                                             Guardar

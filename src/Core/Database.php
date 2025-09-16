@@ -16,10 +16,10 @@ class Database
 
     public function __construct()
     {
-        $this->host = DatabaseConfig::HOST;
-        $this->db = DatabaseConfig::DB;
-        $this->user = DatabaseConfig::USER;
-        $this->password = DatabaseConfig::PASSWORD;
+        $this->host = DatabaseConfig::$host;
+        $this->db = DatabaseConfig::$db;
+        $this->user = DatabaseConfig::$user;
+        $this->password = DatabaseConfig::$password;
         $this->charset = DatabaseConfig::CHARSET;
     }
 
@@ -32,14 +32,12 @@ class Database
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_EMULATE_PREPARES => false
             ];
-            $pdo = new PDO(
+            return new PDO(
                 dsn: $connection,
                 username: $this->user,
                 password: $this->password,
                 options: $options
             );
-
-            return $pdo;
         } catch (PDOException $e) {
             print_r('Error connection: ' . $e->getMessage());
             throw new PDOException('Connection failed: ' . $e->getMessage());

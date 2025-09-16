@@ -46,13 +46,13 @@ class ProyectoModel extends Model
                 $rolUsuario = $this->verificarSiElProfesorEsParteDelProyecto(
                     datos: $datos,
                     resultado: $result
-                ) ? "docente" : $this::SIN_ROL;;
+                ) ? "docente" : $this::SIN_ROL;
                 break;
             case "A":
                 $rolUsuario = $this->verificarSiElAlumnoEsParteDelProyecto(
                     datos: $datos,
                     resultado: $result
-                ) ? "alumno" : $this::SIN_ROL;;
+                ) ? "alumno" : $this::SIN_ROL;
                 break;
             case "PA":
                 $rolUsuario = $this->verificarSiElProfesorEsParteDelProyecto(
@@ -67,7 +67,7 @@ class ProyectoModel extends Model
                 ) ? "alumno" : "administrador";
                 break;
             default:
-                $rolUsuario = $this::SIN_ROL;;
+                $rolUsuario = $this::SIN_ROL;
                 break;
         }
 

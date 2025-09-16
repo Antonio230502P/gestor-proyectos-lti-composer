@@ -15,7 +15,7 @@ class Controller
         if ($this->verificarSiNoHayUsuarioLogueado()) {
             header("Location: " . URL);
             exit();
-        } 
+        }
         
         if ($verificarPermisos()) {
             $this->view->render(vista: $vista, datos: $obtenerDatos());
@@ -31,7 +31,7 @@ class Controller
         if (class_exists($namespaceModelo)) {
             $this->model = new $namespaceModelo();
         } else {
-            require "../app/views/pages/errores/index.php";
+            require_once "../app/views/pages/errores/index.php"; // NOSONAR: Se usa require_once para incluir archivos de vista dinámicos, no aplicable al mecanismo use.
         }
     }
 
@@ -69,7 +69,7 @@ class Controller
         $datos = [];
 
         foreach ($campos as $campo) {
-            $datos[$campo] = !array_key_exists($campo, $_POST) || $_POST[$campo] === "" ? null : $_POST[$campo];
+            $datos[$campo] = !array_key_exists(key: $campo, array: $_POST) || $_POST[$campo] === "" ? null : $_POST[$campo];
         }
 
         return $datos;

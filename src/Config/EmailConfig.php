@@ -3,11 +3,19 @@
 namespace Esti\GestorProyectosLti\Config;
 
 class EmailConfig{
-    public const string HOST = "mail8.serv00.com";
-    public const string USERNAME = "gestorproyectoslti@coordinacionlti.serv00.net";
-    public const string PASSWORD = "Proyectos2024";
-    public const string ENCRYPTION = "ssl";
-    public const int PORT = 465;
-    public const string FROM_EMAIL = "gestorproyectoslti@coordinacionlti.serv00.net";
-    public const string FROM_NAME = "Gestor de Proyectos LTI";
+    public static string $host;
+    public static string $email;
+    public static string $password;
+    public static string $encryption;
+    public static int $port;
+    public const string USERNAME = "Gestor de Proyectos LTI";
+
+    public static function init(): void
+    {
+        self::$host = getenv('EMAIL_HOST') ?: '';
+        self::$email = getenv('EMAIL_ADDRESS') ?: '';
+        self::$password = getenv('EMAIL_PASSWORD') ?: '';
+        self::$encryption = getenv('EMAIL_ENCRYPTION') ?: '';
+        self::$port = (int)(getenv('EMAIL_PORT') ?: "0");
+    }
 }

@@ -15,7 +15,7 @@
                                     <h2>Proyectos</h2>
                                 </div>
                                 <div class="contenedor-botones">
-                                    <button class="btn btn-success" id="btnagregar" onclick="mostrarform(true)">
+                                    <button class="btn btn-success" data-btn-agregar>
                                         <i class="fa fa-plus-circle"></i> Agregar
                                     </button>
                                 </div>
@@ -110,17 +110,17 @@
                                                     <td class="tabla__celda">
                                                         <div class="tabla__contenedor-botones">
                                                             <button class="btn btn-warning"
-                                                                onclick="mostrar(`<?= $proyecto['id_proyecto'] ?>`)">
+                                                                data-btn-mostrar="<?= $proyecto['id_proyecto'] ?>">
                                                                 <i class="fa fa-pencil"></i>
                                                             </button>
                                                             <?php if ($proyecto["nivel_acceso"]) { ?>
                                                                 <button class="btn btn-danger"
-                                                                    onclick="desactivar(`<?= $proyecto['id_proyecto'] ?>`)">
+                                                                    data-btn-desactivar="<?= $proyecto['id_proyecto'] ?>">
                                                                     <i class="fa fa-close"></i>
                                                                 </button>
                                                             <?php } else { ?>
                                                                 <button class="btn btn-primary"
-                                                                    onclick="activar(`<?= $proyecto['id_proyecto'] ?>`)">
+                                                                    data-btn-activar="<?= $proyecto['id_proyecto'] ?>">
                                                                     <i class="fa fa-check"></i>
                                                                 </button>
                                                             <?php } ?>
@@ -128,10 +128,10 @@
                                                     </td>
                                                     <td class="tabla__celda"><?= $proyecto['nombre_proyecto'] ?></td>
                                                     <td class="tabla__celda">
-                                                        <?php if ($proyecto['alumno_2'] != "" && !is_null($proyecto['alumno_2']) || !empty($proyecto['alumno_2'])) {
-                                                            echo trim($proyecto['alumno_1']) . ", " . trim($proyecto['alumno_2']);
+                                                        <?php if ($proyecto['alumno_2'] !== "" && $proyecto['alumno_2'] !== null || !empty($proyecto['alumno_2'])) {
+                                                            echo trim(string: $proyecto['alumno_1']) . ", " . trim(string: $proyecto['alumno_2']);
                                                         } else {
-                                                            echo trim($proyecto['alumno_1']);
+                                                            echo trim(string: $proyecto['alumno_1']);
                                                         } ?>
                                                     </td>
                                                     <td class="tabla__celda"><?= $proyecto['semestre'] == "e" ? "Egresado" : $proyecto['semestre'] ?></td>
@@ -139,16 +139,16 @@
                                                         <?= $proyecto['regular'] ? "Regular" : "Irregular" ?>
                                                     </td>
                                                     <td class="tabla__celda">
-                                                        <?= (is_null($proyecto['director']) || empty($proyecto['director']) || $proyecto['director'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['director'] ?>
+                                                        <?= ($proyecto['director'] === null || empty($proyecto['director']) || $proyecto['director'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['director'] ?>
                                                     </td>
                                                     <td class="tabla__celda">
-                                                        <?= (is_null($proyecto['codirector']) || empty($proyecto['codirector']) || $proyecto['codirector'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['codirector'] ?>
+                                                        <?= ($proyecto['codirector'] === null || empty($proyecto['codirector']) || $proyecto['codirector'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['codirector'] ?>
                                                     </td>
                                                     <td class="tabla__celda">
-                                                        <?= (is_null($proyecto['sinodal_1']) || empty($proyecto['sinodal_1']) || $proyecto['sinodal_1'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['sinodal_1'] ?>
+                                                        <?= ($proyecto['sinodal_1'] === null || empty($proyecto['sinodal_1']) || $proyecto['sinodal_1'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['sinodal_1'] ?>
                                                     </td>
                                                     <td class="tabla__celda">
-                                                        <?= (is_null($proyecto['sinodal_2']) || empty($proyecto['sinodal_2']) || $proyecto['sinodal_2'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['sinodal_2'] ?>
+                                                        <?= ($proyecto['sinodal_2'] === null || empty($proyecto['sinodal_2']) || $proyecto['sinodal_2'] == "") ? $datos["MENSAJE_PUESTO_SIN_ASIGNAR"] : $proyecto['sinodal_2'] ?>
                                                     </td>
                                                     <td class="tabla__celda">
                                                         <img data-qr="<?= $proyecto["id_proyecto"] ?>" alt="QR Code">
@@ -282,8 +282,9 @@
                                                 class="fa fa-save"></i>
                                             Guardar</button>
 
-                                        <button class="btn btn-danger" onclick="cancelarform()" type="button"><i
-                                                class="fa fa-arrow-circle-left"></i> Cancelar</button>
+                                        <button class="btn btn-danger" data-btn-cancelar>
+                                            <i class="fa fa-arrow-circle-left"></i> Cancelar
+                                        </button>
                                     </div>
                                 </form>
 

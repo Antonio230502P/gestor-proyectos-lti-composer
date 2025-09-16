@@ -218,11 +218,12 @@
                             </a>
                         </li>
                         <!-- Estadísticos -->
-                        <li>
-                            <a href="archivos.php">
+                         <!-- TODO: Implementar las estadísticas para usuarios administradores -->
+                        <!-- <li>
+                            <a href="estadisticas-docente">
                                 <i class="fa-solid fa-chart-pie"></i> <span>Estadísticos</span>
                             </a>
-                        </li>
+                        </li> -->
                         <!-- Recursos de apoyo -->
                         <li>
                             <a href="recursos-apoyo">

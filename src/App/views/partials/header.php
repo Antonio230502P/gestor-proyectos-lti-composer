@@ -12,12 +12,12 @@
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                         <?php if ($_SESSION['nivel_acceso'] == "P" || $_SESSION['nivel_acceso'] == "PA") { ?>
                             <img src="<?= URL ?>src/public/images/garza.png" class="user-image" alt="User" data-imagenUsuario>
-                            <span class="hidden-xs" data-nombreUsuario>
+                            <span class="hidden-xs" data-nombre-usuario>
                                 <?= "{$_SESSION['grado']} {$_SESSION['apellido_paterno']} {$_SESSION['apellido_materno']} {$_SESSION['nombre']}" ?>
                             </span>
                         <?php } elseif ($_SESSION['nivel_acceso'] == "A" || $_SESSION['nivel_acceso'] == "AA") { ?>
                             <img src="<?= URL ?>src/public/images/garza.png" class="user-image" alt="User" data-imagenUsuario>
-                            <span class="hidden-xs" data-nombreUsuario>
+                            <span class="hidden-xs" data-nombre-usuario>
                                 <?= $_SESSION['apellido_paterno'] . ' ' . $_SESSION['apellido_materno'] . ' ' . $_SESSION['nombre']; ?>
                             </span>
                         <?php } ?>
@@ -27,14 +27,14 @@
                             <!-- Profesores -->
                             <?php if ($_SESSION['nivel_acceso'] == "P" || $_SESSION['nivel_acceso'] == "PA") { ?>
                                 <img src="<?= URL ?>src/public/images/garza.png" class="img-circle" alt="User" data-imagenUsuario>
-                                <p data-nombreUsuario>
+                                <p data-nombre-usuario>
                                     <?= $_SESSION['grado'] . ' ' . $_SESSION['apellido_paterno'] . ' ' . $_SESSION['apellido_materno'] . ' ' . $_SESSION['nombre'] ?>
                                     <small>Proyectos terminales</small>
                                 </p>
                                 <!-- Alumnos -->
                             <?php } elseif ($_SESSION['nivel_acceso'] == "A" || $_SESSION['nivel_acceso'] == "AA") { ?>
                                 <img src="<?= URL ?>src/public/images/garza.png" class="img-circle" alt="User" data-imagenUsuario>
-                                <p data-nombreUsuario>
+                                <p data-nombre-usuario>
                                     <?= $_SESSION['apellido_paterno'] . ' ' . $_SESSION['apellido_materno'] . ' ' . $_SESSION['nombre'] ?>
                                     <small>Proyectos terminales</small>
                                 </p>

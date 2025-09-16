@@ -6,7 +6,7 @@ use Esti\GestorProyectosLti\Core\Controller;
 
 class ProfesoresController extends Controller
 {
-    private const CAMPOS = [
+    private const array CAMPOS = [
         "operacion",
         "numero_empleado",
         "grado",

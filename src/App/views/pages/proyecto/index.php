@@ -172,7 +172,7 @@
                                             <td class="tabla__celda"><?= $voto["hora"] ?></td>
                                         </tr>
                                     <?php }
-                                } else if(isset($_SESSION["numero_empleado"])) { ?>
+                                } elseif(isset($_SESSION["numero_empleado"])) { ?>
                                     <tr class="tabla__fila-contenido">
                                         <td class="tabla__celda"><?= $datos["voto_docente"]["profesor"] ?></td>
                                         <td class="tabla__celda">

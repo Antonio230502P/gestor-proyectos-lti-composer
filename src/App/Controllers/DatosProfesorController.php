@@ -6,7 +6,7 @@ use Esti\GestorProyectosLti\Core\Controller;
 
 class DatosProfesorController extends Controller
 {
-    private const CAMPOS = [
+    private const array CAMPOS = [
         "apellido_paterno",
         "apellido_materno",
         "nombre",
@@ -22,7 +22,7 @@ class DatosProfesorController extends Controller
 
     public function cargarVista(): void
     {
-        $datos["id_profesor"] = $_SESSION["id_profesor"];
+        $datos["id_profesor"] = $_SESSION["id_profesor"] ?? null;
 
         $this->cargarPagina(
             vista: "datos-docente",

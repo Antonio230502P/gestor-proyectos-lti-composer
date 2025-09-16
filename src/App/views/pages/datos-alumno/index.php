@@ -13,34 +13,63 @@
 
                 <form class="formulario-datos" data-formulario novalidate>
                     <div class="campo">
-                        <label class="formulario-datos__etiqueta" for="numero_cuenta">No. Cuenta (*):</label>
-                        <input class="formulario-datos__control formulario-datos__control_readonly" type="text"
-                            id="numero_cuenta" name="numero_cuenta" value="<?= $datos["datos_alumno"]['numero_cuenta'] ?>"
-                            readonly>
+                        <label
+                            class="formulario-datos__etiqueta"
+                            for="numero_cuenta"
+                        >
+                            No. Cuenta (*):
+                        </label>
+                        <input
+                            class="formulario-datos__control formulario-datos__control_readonly"
+                            type="text"
+                            name="numero_cuenta"
+                            value="<?= $datos["datos_alumno"]['numero_cuenta'] ?>"
+                            readonly
+                        >
                     </div>
 
                     <div class="campo">
-                        <label class="formulario-datos__etiqueta" for="apellido_paterno">Apellido Paterno (*):</label>
-                        <input class="formulario-datos__control" type="text" id="apellido_paterno"
-                            name="apellido_paterno" value="<?= $datos["datos_alumno"]['apellido_paterno'] ?>"
-                            pattern="[a-zA-Z\u00E1\u00E9\u00ED\u00F3\u00FA\u00C1\u00C9\u00CD\u00D3\u00DA\u00F1\u00D1\s-]*">
-                        <span class="formulario-datos__mensaje-error"></span>
+                        <label
+                            class="formulario-datos__etiqueta"
+                            for="apellido_paterno">Apellido Paterno (*):
+                        </label>
+                        <input
+                            class="formulario-datos__control formulario-datos__control_readonly"
+                            type="text"
+                            name="apellido_paterno"
+                            value="<?= $datos["datos_alumno"]['apellido_paterno'] ?>"
+                            pattern="[a-zA-Z\u00E1\u00E9\u00ED\u00F3\u00FA\u00C1\u00C9\u00CD\u00D3\u00DA\u00F1\u00D1\s-]*"
+                            readonly
+                        >
                     </div>
 
                     <div class="campo">
-                        <label class="formulario-datos__etiqueta" for="apellido_materno">Apellido Materno (*):</label>
-                        <input class="formulario-datos__control" type="text" id="apellido_materno"
-                            name="apellido_materno" value="<?= $datos["datos_alumno"]['apellido_materno']; ?>"
-                            pattern="[a-zA-Z\u00E1\u00E9\u00ED\u00F3\u00FA\u00C1\u00C9\u00CD\u00D3\u00DA\u00F1\u00D1\s-]*">
-                        <span class="formulario-datos__mensaje-error"></span>
+                        <label
+                            class="formulario-datos__etiqueta"
+                            for="apellido_materno">Apellido Materno (*):
+                        </label>
+                        <input
+                            class="formulario-datos__control formulario-datos__control_readonly"
+                            type="text"
+                            name="apellido_materno"
+                            value="<?= $datos["datos_alumno"]['apellido_materno'] ?>"
+                            pattern="[a-zA-Z\u00E1\u00E9\u00ED\u00F3\u00FA\u00C1\u00C9\u00CD\u00D3\u00DA\u00F1\u00D1\s-]*"
+                            readonly
+                        >
                     </div>
 
                     <div class="campo">
-                        <label class="formulario-datos__etiqueta" for="nombre">Nombre (*):</label>
-                        <input class="formulario-datos__control" type="text" id="nombre" name="nombre"
-                            value="<?= $datos["datos_alumno"]['nombre']; ?>"
-                            pattern="[a-zA-Z\u00E1\u00E9\u00ED\u00F3\u00FA\u00C1\u00C9\u00CD\u00D3\u00DA\u00F1\u00D1\s-]*"><br>
-                        <span class="formulario-datos__mensaje-error"></span>
+                        <label
+                            class="formulario-datos__etiqueta"
+                            for="nombre">Nombre (*):
+                        </label>
+                        <input
+                            class="formulario-datos__control formulario-datos__control_readonly"
+                            type="text"
+                            name="nombre"
+                            value="<?= $datos["datos_alumno"]['nombre'] ?>"
+                            pattern="[a-zA-Z\u00E1\u00E9\u00ED\u00F3\u00FA\u00C1\u00C9\u00CD\u00D3\u00DA\u00F1\u00D1\s-]*"
+                            readonly><br>
                     </div>
 
                     <div class="campo">
@@ -58,19 +87,19 @@
                     </div>
 
                     <div class="campo">
-                        <label class="formulario-datos__etiqueta" for="generacion">Generación (*):</label>
-                        <select class="formulario-datos__control" id="generacion" name="generacion">
-                            <?php
-                            $generacions = ["Enero - Junio", "Julio - Diciembre"];
-                            for ($year = 2019; $year <= 2024; $year++) {
-                                foreach ($generacions as $generacion) {
-                                    $optionValue = "$generacion $year";
-                                    $selected = $datos["datos_alumno"]['generacion'] == $optionValue ? 'selected' : '';
-                                    echo "<option value='$optionValue' $selected>$optionValue</option>";
-                                }
-                            }
-                            ?>
-                        </select>
+                        <label
+                            class="formulario-datos__etiqueta"
+                            for="generacion"
+                        >
+                            Generación (*):
+                        </label>
+                        <input
+                            class="formulario-datos__control formulario-datos__control_readonly"
+                            type="text"
+                            name="generacion"
+                            value="<?= $datos["datos_alumno"]["generacion"] ?>"
+                            readonly
+                        >
                     </div>
 
                     <div class="campo">
@@ -79,31 +108,56 @@
                         <input type="text" class="formulario-datos__control" value="<?= $datos["datos_alumno"]["telefono"] ?>"
                             id="telefono" name="telefono" placeholder="Ingrese su número celular a 10 digitos"
                             minlength="10" maxlength="10" required>
-                        <span class="formulario-datos__mensaje-error"></span>
+                        <span
+                            class="formulario-datos__mensaje-error"
+                            data-mensaje-error
+                        ></span>
                     </div>
 
                     <div class="campo">
-                        <label class="formulario-datos__etiqueta" for="email">Correo institucional (*):</label>
-                        <input class="formulario-datos__control" type="email" id="email" name="email"
-                            value="<?= $datos["datos_alumno"]["email"] ?>" pattern="[a-zA-Z0-9._%+\-]+@uaeh\.edu\.mx">
-                        <span class="formulario-datos__mensaje-error"></span>
+                        <label
+                            class="formulario-datos__etiqueta"
+                            for="email"
+                        >
+                            Correo institucional (*):
+                        </label>
+                        <input
+                            class="formulario-datos__control formulario-datos__control_readonly"
+                            type="email"
+                            name="email"
+                            value="<?= $datos["datos_alumno"]["email"] ?>"
+                            pattern="[a-zA-Z0-9._%+\-]+@uaeh\.edu\.mx"
+                            readonly
+                        >
                     </div>
 
                     <div class="campo">
-                        <label class="formulario-datos__etiqueta" for="usuario">Usuario (*):</label>
-                        <input class="formulario-datos__control formulario-datos__control_readonly" type="text"
-                            id="usuario" name="usuario" value="<?= $datos["datos_alumno"]["usuario"] ?>" readonly>
-                        <span class="formulario-datos__mensaje-error"></span>
+                        <label
+                            class="formulario-datos__etiqueta"
+                            for="usuario"
+                        >
+                            Usuario (*):
+                        </label>
+                        <input
+                            class="formulario-datos__control formulario-datos__control_readonly"
+                            type="text"
+                            name="usuario"
+                            value="<?= $datos["datos_alumno"]["usuario"] ?>"
+                            readonly
+                        >
                     </div>
 
                     <div class="campo">
                         <label class="formulario-datos__etiqueta" for="contrasenia">Contraseña:</label>
                         <div class="formulario-datos__contenedor-contrasenia">
-                            <input class="formulario-datos__control" type="password" id="contrasenia" name="contrasenia"
+                            <input class="formulario-datos__control" type="password" name="contrasenia"
                                 class="password-input">
                             <button type="button" id="mostrarClave" class="formulario-datos__boton-ojito"
                                 data-mostrarClave><i class="fa fa-eye"></i></button>
-                            <span class="formulario-datos__mensaje-error"></span>
+                            <span
+                                class="formulario-datos__mensaje-error"
+                                data-mensaje-error
+                            ></span>
                         </div>
                     </div>
 
@@ -115,7 +169,10 @@
                                 name="confirmar_contrasenia" class="password-input">
                             <button type="button" id="mostrarClave2" class="formulario-datos__boton-ojito"
                                 data-mostrarClave><i class="fa fa-eye"></i></button>
-                            <span class="formulario-datos__mensaje-error"></span>
+                            <span
+                                class="formulario-datos__mensaje-error"
+                                data-mensaje-error
+                            ></span>
                         </div>
                     </div>
 

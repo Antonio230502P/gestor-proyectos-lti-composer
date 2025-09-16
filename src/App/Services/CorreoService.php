@@ -22,13 +22,13 @@ class CorreoService
     private function configurarServidor(): void
     {
         $this->mail->isSMTP();
-        $this->mail->Host = $this->emailConfig::HOST;
+        $this->mail->Host = $this->emailConfig::$host;
         $this->mail->SMTPAuth = true;
-        $this->mail->Username = $this->emailConfig::USERNAME;
-        $this->mail->Password = $this->emailConfig::PASSWORD;
-        $this->mail->SMTPSecure = $this->emailConfig::ENCRYPTION;
-        $this->mail->Port = $this->emailConfig::PORT;
-        $this->mail->setFrom($this->emailConfig::FROM_EMAIL, $this->emailConfig::FROM_NAME);
+        $this->mail->Username = $this->emailConfig::$email;
+        $this->mail->Password = $this->emailConfig::$password;
+        $this->mail->SMTPSecure = $this->emailConfig::$encryption;
+        $this->mail->Port = $this->emailConfig::$port;
+        $this->mail->setFrom($this->emailConfig::$email, $this->emailConfig::USERNAME);
         $this->mail->CharSet = 'UTF-8';
     }
 

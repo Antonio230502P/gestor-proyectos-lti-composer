@@ -6,16 +6,10 @@ use Esti\GestorProyectosLti\Core\Controller;
 
 class DatosAlumnoController extends Controller
 {
-    private const CAMPOS = [
-        "apellido_paterno",
-        "apellido_materno",
-        "nombre",
-        "generacion",
+    private const array CAMPOS_UPDATE = [
+        "id_alumno",
         "telefono",
-        "email",
-        "usuario",
         "sexo",
-        "numero_cuenta",
         "contrasenia"
     ];
 
@@ -37,11 +31,11 @@ class DatosAlumnoController extends Controller
 
     public function actualizarDatos(): void
     {
+        $datos = $this->obtenerDatos(campos: $this::CAMPOS_UPDATE);
+        $datos["id_alumno"] = $_SESSION["id_alumno"];
         echo json_encode(
             value: $this->model->actualizarDatosAlumno(
-                datos: $this->obtenerDatos(
-                    campos: $this::CAMPOS
-                )
+                datos: $datos
             )
         );
     }

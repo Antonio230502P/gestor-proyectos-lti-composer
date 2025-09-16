@@ -49,18 +49,20 @@
                                                 <tr class="tabla__fila-contenido">
                                                     <td class="tabla__celda">
                                                         <div class="tabla__contenedor-botones">
-                                                            <button class="btn btn-warning"
-                                                                onclick="mostrar(`<?= $profesor['id'] ?>`)">
+                                                            <button
+                                                                class="btn btn-warning"
+                                                                data-boton-editar-docente="<?= $profesor['id'] ?>">
                                                                 <i class="fa fa-pencil"></i>
                                                             </button>
-                                                            <?php if ($profesor["nivel_acceso"]) { ?>
+                                                            <?php if ($profesor["nivel_acceso"] != "I") { ?>
                                                                 <button class="btn btn-danger"
-                                                                    onclick="desactivar(`<?= $profesor['id'] ?>`)">
+                                                                    data-boton-desactivar-docente="<?= $profesor['id'] ?>">
                                                                     <i class="fa fa-close"></i>
                                                                 </button>
                                                             <?php } else { ?>
-                                                                <button class="btn btn-primary"
-                                                                    onclick="activar(`<?= $profesor['id'] ?>`)">
+                                                                <button
+                                                                    class="btn btn-primary"
+                                                                    data-boton-activar-docente="<?= $profesor['id'] ?>">
                                                                     <i class="fa fa-check"></i>
                                                                 </button>
                                                             <?php } ?>
@@ -102,7 +104,7 @@
 
                                 <form class="formulario-datos" method="POST" data-formulario id="formulario"
                                     name="formulario" enctype="multipart/form-data" novalidate>
-                                    <button class="btn btn-danger" onclick="cancelarform()" type="button"><i
+                                    <button class="btn btn-danger" data-boton-cancelar><i
                                             class="fa fa-arrow-circle-left"></i> Cancelar</button>
 
                                     <div class="campo">
@@ -242,7 +244,7 @@
                                     </div>
 
                                     <div class="contenedor-botones">
-                                        <button class="btn btn-danger" onclick="cancelarform()" type="button"
+                                        <button class="btn btn-danger" data-boton-cancelar
                                             style="width: 45%;"><i class="fa fa-arrow-circle-left"></i>
                                             Cancelar</button>
                                         <button class="btn btn-success" type="submit" name="guardar"

@@ -379,6 +379,62 @@
       };
     }
 
+    const validarEnlaceNoVacio = (valor) => valor !== "";
+
+    const validarEnlaceGoogleDocs = (valor) =>
+      valor.includes("https://docs.google.com/document/") && valor.length > 33;
+
+    const prepararDatos = (idProyecto, enlace) => {
+      const datos = new FormData();
+      datos.append("id_proyecto", idProyecto);
+      datos.append("enlace_tesis", enlace);
+      return datos;
+    };
+
+    const guardarEnlace = async (datos) => {
+      const peticion = await fetch("seguimiento-tesis/editarEnlaceTesis", {
+        method: "POST",
+        body: datos,
+      });
+      return await peticion.json();
+    };
+
+    const actualizarUIEnlace = (enlaceTesisInput) => {
+      if (enlaceTesis === null) {
+        enlaceTesis = document.createElement("a");
+      }
+      enlaceTesis.setAttribute("href", enlaceTesisInput);
+      enlaceTesis.innerHTML = `<p class="formulario-datos__etiqueta">Enlace al documento: </p>${enlaceTesisInput}`;
+      enlaceTesis.setAttribute("target", "_blank");
+
+      if (btnEditarEnlaceTesis.innerText.trim() === "Agregar enlace") {
+        contenedorEnlaceTesis.innerHTML = ``;
+        contenedorEnlaceTesis.appendChild(enlaceTesis);
+        contenedorEnlaceTesis.style.marginBottom = "15px";
+        btnEditarEnlaceTesis.innerHTML = `<i class="fa-solid fa-link"></i> Editar enlace`;
+        btnEditarEnlaceTesis.classList.remove("btn-success");
+        btnEditarEnlaceTesis.classList.add("btn-warning");
+      }
+
+      botonesMoverEnCurso.forEach(
+        (btnMoverEnCurso) => (btnMoverEnCurso.disabled = false)
+      );
+    };
+
+    const mostrarError = (texto) => {
+      swal({ title: "Error", text: texto, icon: "error" });
+    };
+
+    const mostrarExito = (texto) => {
+      swal({ title: "Éxito", text: texto, icon: "success" });
+    };
+
+    const accionTexto = () => {
+      return btnEditarEnlaceTesis.innerText.trim() === "Agregar enlace"
+        ? "agregado"
+        : "editado";
+    };
+
     if (btnEditarEnlaceTesis !== null) {
       btnEditarEnlaceTesis.onclick = async () => {
         const continuarInsercion = await swal({
@@ -401,7 +457,7 @@
             },
             confirm: {
               text: `${
-                btnEditarEnlaceTesis.innerText.trim() == "Agregar enlace"
+                btnEditarEnlaceTesis.innerText.trim() === "Agregar enlace"
                   ? "Agregar"
                   : "Editar"
               } enlace`,
@@ -414,107 +470,29 @@
           icon: "info",
         });
 
-        if (continuarInsercion) {
-          const inputEnlace = document.querySelector(".swal-content__input");
-          let enlaceTesisInput = await inputEnlace.value.trim();
+        if (!continuarInsercion) return;
 
-          const datos = new FormData();
-          datos.append("id_proyecto", idProyecto);
-          datos.append("enlace_tesis", enlaceTesisInput);
+        const inputEnlace = document.querySelector(".swal-content__input");
+        const enlaceTesisInput = inputEnlace.value.trim();
 
-          if (enlaceTesisInput != "" && enlaceTesisInput !== null) {
-            if (
-              enlaceTesisInput.includes("https://docs.google.com/document/") &&
-              enlaceTesisInput.length > 33
-            ) {
-              let peticion = await fetch(
-                "seguimiento-tesis/editarEnlaceTesis",
-                {
-                  method: "POST",
-                  body: datos,
-                }
-              );
+        if (!validarEnlaceNoVacio(enlaceTesisInput))
+          return mostrarError("No se puede colocar un enlace en blanco");
 
-              let enlaceTesisEditado = await peticion.json();
+        if (!validarEnlaceGoogleDocs(enlaceTesisInput))
+          return mostrarError(
+            "El enlace ingresado no corresponde al de un documento de Google Drive"
+          );
 
-              if (enlaceTesisEditado) {
-                const ventanaExito = swal({
-                  title: "Éxito",
-                  text: `Enlace ${
-                    btnEditarEnlaceTesis.innerText.trim() == "Agregar enlace"
-                      ? "agregado"
-                      : "editado"
-                  } correctamente`,
-                  icon: "success",
-                });
+        const datos = prepararDatos(idProyecto, enlaceTesisInput);
+        const enlaceTesisEditado = await guardarEnlace(datos);
 
-                if (enlaceTesis === null) {
-                  enlaceTesis = document.createElement("a");
-                }
+        if (!enlaceTesisEditado)
+          return mostrarError(
+            `Ha ocurrido un error al tratar de ${accionTexto()} el enlace. Por favor intentelo de nuevo más tarde`
+          );
 
-                enlaceTesis.setAttribute("href", enlaceTesisInput);
-                enlaceTesis.innerHTML = `<p class="formulario-datos__etiqueta">Enlace al documento: </p>${enlaceTesisInput}`;
-                enlaceTesis.setAttribute("target", "_blank");
-
-                if (btnEditarEnlaceTesis.innerText.trim() == "Agregar enlace") {
-                  contenedorEnlaceTesis.innerHTML = ``;
-                  contenedorEnlaceTesis.appendChild(enlaceTesis);
-                  contenedorEnlaceTesis.style.marginBottom = "15px";
-                  btnEditarEnlaceTesis.innerHTML = `<i class="fa-solid fa-link"></i> Editar enlace`;
-                  btnEditarEnlaceTesis.classList.remove("btn-success");
-                  btnEditarEnlaceTesis.classList.add("btn-warning");
-                }
-                botonesMoverEnCurso.forEach(
-                  (btnMoverEnCurso) => (btnMoverEnCurso.disabled = false)
-                );
-              } else {
-                swal({
-                  title: "Error",
-                  text: `Ha ocurrido un error al tratar de ${
-                    btnEditarEnlaceTesis.innerText.trim() == "Agregar enlace"
-                      ? "agregar"
-                      : "editar"
-                  } el enlace. Por favor intentelo de nuevo más tarde`,
-                  icon: "error",
-                });
-              }
-            } else {
-              swal({
-                title: "Error",
-                text: "El enlace ingresado no corresponde al de un documento de Google Drive",
-                icon: "error",
-              });
-            }
-          } else {
-            swal({
-              title: "Error",
-              text: "No se puede colocar un enlace en blanco",
-              icon: "error",
-            });
-          }
-        } else {
-          if (continuarInsercion !== null) {
-            if (continuarInsercion == "") {
-              const inputEnlace = document.querySelector(
-                ".swal-content__input"
-              );
-              let enlaceTesisInput = await inputEnlace.value.trim();
-              if (enlaceTesisInput == "") {
-                swal({
-                  title: "Error",
-                  text: "No se puede colocar un enlace en blanco",
-                  icon: "error",
-                });
-              } else {
-                swal({
-                  title: "Sin modificaciones",
-                  text: "No se detecto ningun cambio que guardar",
-                  icon: "info",
-                });
-              }
-            }
-          }
-        }
+        actualizarUIEnlace(enlaceTesisInput);
+        mostrarExito(`Enlace ${accionTexto()} correctamente`);
       };
     }
 
@@ -762,442 +740,297 @@
     );
 
     botonesRechazarAvance.forEach((btnRechazarAvance) => {
-      let elemento;
       btnRechazarAvance.onclick = async (e) => {
-        switch (e.target.tagName) {
-          case "BUTTON":
-            elemento =
-              e.target.parentElement.previousElementSibling
-                .previousElementSibling;
-            break;
-          case "svg":
-            elemento =
-              e.target.parentElement.parentElement.previousElementSibling
-                .previousElementSibling;
-            break;
-          case "path":
-            elemento =
-              e.target.parentElement.parentElement.parentElement
-                .previousElementSibling.previousElementSibling;
-            break;
-        }
+        const elemento = obtenerElemento(e.target);
+        const filaActividad = crearFilaActividad(elemento);
 
-        const filaActividad = document.createElement("tr");
-        const actividad = document.createElement("td");
-        actividad.setAttribute(
-          "data-id_seguimiento",
-          elemento.dataset.id_seguimiento
-        );
-        actividad.innerText = elemento.innerText;
-        filaActividad.appendChild(actividad);
+        const datos = prepararDatosSeguimiento(elemento.dataset.id_seguimiento);
 
-        const datos = new FormData();
-        datos.append("id_seguimiento", elemento.dataset.id_seguimiento);
-        datos.append("id_proyecto", idProyecto);
-        datos.append("veredicto", "2");
+        const actividadMovida = await moverActividad(datos);
+        if (!actividadMovida)
+          return mostrarError("Ocurrió un error. Intentelo de nuevo más tarde");
 
-        let peticion = await fetch(
-          "seguimiento-tesis/aprobarRechazarAvancesTesis",
-          {
-            method: "POST",
-            body: datos,
-          }
-        );
+        elemento.parentElement.remove();
 
-        let actividadMovida = await peticion.json();
+        const revisado = await saberSiApartadoFueRevisado(datos);
 
-        if (actividadMovida) {
-          elemento.parentElement.remove();
-          peticion = await fetch(
-            "seguimiento-tesis/saberSiElApartadoYaFueRevisado",
-            {
-              method: "POST",
-              body: datos,
-            }
-          );
+        if (revisado) {
+          await eliminarActividadPendiente(datos);
 
-          let saberSiElApartadoYaFueRevisado = await peticion.json();
+          const seguimiento = await obtenerSeguimiento(datos);
+          renderSeguimiento(seguimiento);
 
-          //Si el apartado ya fue revisado
-          if (
-            saberSiElApartadoYaFueRevisado.saberSiElApartadoYaFueRevisado == "1"
-          ) {
-            peticion = await fetch(
-              "seguimiento-tesis/eliminarActividadPendiente",
-              {
-                method: "POST",
-                body: datos,
-              }
-            );
+          const actividadesPendientes =
+            await obtenerActividadesConValidacionPendientes(datos);
+          renderActividadesConValidacion(actividadesPendientes);
 
-            let actividadEliminada = await peticion.json();
-
-            if (actividadEliminada) {
-              peticion = await fetch(
-                "seguimiento-tesis/obtenerSeguimientoTesis",
-                {
-                  method: "POST",
-                  body: datos,
-                }
-              );
-
-              let seguimiento = await peticion.json();
-
-              actividadesPendientes.innerHTML = "";
-              seguimiento.forEach((actividad) => {
-                if (actividad.estado == "1") {
-                  actividadesPendientes.innerHTML += `
-                                        <tr>
-                                            <td data-id_seguimiento=${actividad.id_seguimiento}>${actividad.apartado}</td>
-                                        </tr>
-                                    `;
-                }
-              });
-
-              actividadesConAprobacionPendiente.innerHTML = "";
-              peticion = await fetch(
-                "seguimiento-tesis/obtenerActividadesConValidacionPendientes",
-                {
-                  method: "POST",
-                  body: datos,
-                }
-              );
-
-              let actividadesConValidacionPendiente = await peticion.json();
-
-              actividadesConValidacionPendiente.forEach((actividad) => {
-                actividadesConAprobacionPendiente.innerHTML += `
-                                    <tr>
-                                        <td data-id_seguimiento=${
-                                          actividad.apartado_numero
-                                        }>${actividad.apartado_texto}</td>
-                                        <td>
-                                            ${
-                                              actividad.veredicto_director ==
-                                              "1"
-                                                ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                                : actividad.veredicto_director ==
-                                                  "2"
-                                                ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                                : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                            }
-                                        </td>
-                                        <td>
-                                            ${
-                                              actividad.veredicto_sinodal1 ==
-                                              "1"
-                                                ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                                : actividad.veredicto_sinodal1 ==
-                                                  "2"
-                                                ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                                : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                            }
-                                        </td>
-                                        <td>
-                                            ${
-                                              actividad.veredicto_sinodal2 ==
-                                              "1"
-                                                ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                                : actividad.veredicto_sinodal2 ==
-                                                  "2"
-                                                ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                                : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                            }
-                                        </td>
-                                    </tr>
-                                `;
-              });
-
-              actividadesEnRevision.appendChild(filaActividad);
-              // elemento.parentElement.remove()
-              botonesMoverEnCurso.forEach(
-                (btnMoverEnCurso) => (btnMoverEnCurso.disabled = false)
-              );
-              // datos.append("correo_alumno1", "azr230502@gmail.com")
-              // datos.append("correo_alumno2", "zra230502@gmail.com")
-              datos.append("correo_alumno1", correoAlumno1);
-              datos.append("correo_alumno2", correoAlumno2);
-              datos.append("nombre_alumno1", nombreAlumno1);
-              datos.append("nombre_alumno2", nombreAlumno2);
-              datos.append("nombre_apartado", actividad.innerText.trim());
-              datos.append("id_proyecto", idProyecto);
-              datos.append("correoParaDocentes", false);
-
-              fetch("correo/enviarCorreo", {
-                method: "POST",
-                body: datos,
-              });
-            }
-          } else {
-            actividadesConAprobacionPendiente.innerHTML = "";
-            peticion = await fetch(
-              "seguimiento-tesis/obtenerActividadesConValidacionPendientes",
-              {
-                method: "POST",
-                body: datos,
-              }
-            );
-
-            let actividadesConValidacionPendiente = await peticion.json();
-
-            actividadesConValidacionPendiente.forEach((actividad) => {
-              actividadesConAprobacionPendiente.innerHTML += `
-                            <tr>
-                                <td data-id_seguimiento=${
-                                  actividad.apartado_numero
-                                }>${actividad.apartado_texto}</td>
-                                <td>
-                                    ${
-                                      actividad.veredicto_director == "1"
-                                        ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                        : actividad.veredicto_director == "2"
-                                        ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                        : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                    }
-                                </td>
-                                <td>
-                                    ${
-                                      actividad.veredicto_sinodal1 == "1"
-                                        ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                        : actividad.veredicto_sinodal1 == "2"
-                                        ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                        : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                    }
-                                </td>
-                                <td>
-                                    ${
-                                      actividad.veredicto_sinodal2 == "1"
-                                        ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                        : actividad.veredicto_sinodal2 == "2"
-                                        ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                        : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                    }
-                                </td>
-                            </tr>
-                        `;
-            });
-          }
+          actividadesEnRevision.appendChild(filaActividad);
+          habilitarBotonesMoverEnCurso();
+          enviarCorreo(datos, elemento.innerText.trim());
         } else {
-          swal({
-            title: "Error",
-            text: "Ocurrió un error. Intentelo de nuevo más tarde",
-            icon: "error",
-          });
+          const actividadesPendientes =
+            await obtenerActividadesConValidacionPendientes(datos);
+          renderActividadesConValidacion(actividadesPendientes);
         }
       };
     });
 
+    const obtenerElemento = (target) => {
+      switch (target.tagName) {
+        case "BUTTON":
+          return target.parentElement.previousElementSibling
+            .previousElementSibling;
+        case "svg":
+          return target.parentElement.parentElement.previousElementSibling
+            .previousElementSibling;
+        case "path":
+          return target.parentElement.parentElement.parentElement
+            .previousElementSibling.previousElementSibling;
+      }
+    };
+
+    const crearFilaActividad = (elemento) => {
+      const fila = document.createElement("tr");
+      fila.innerHTML = `<td data-id_seguimiento="${elemento.dataset.id_seguimiento}">
+                      ${elemento.innerText}
+                    </td>`;
+      return fila;
+    };
+
+    const prepararDatosSeguimiento = (idSeguimiento) => {
+      const datos = new FormData();
+      datos.append("id_seguimiento", idSeguimiento);
+      datos.append("id_proyecto", idProyecto);
+      datos.append("veredicto", "2");
+      return datos;
+    };
+
+    const moverActividad = async (datos) => {
+      return await (
+        await fetch("seguimiento-tesis/aprobarRechazarAvancesTesis", {
+          method: "POST",
+          body: datos,
+        })
+      ).json();
+    };
+
+    const saberSiApartadoFueRevisado = async (datos) => {
+      const result = await (
+        await fetch("seguimiento-tesis/saberSiElApartadoYaFueRevisado", {
+          method: "POST",
+          body: datos,
+        })
+      ).json();
+      return result.saberSiElApartadoYaFueRevisado == "1";
+    };
+
+    const eliminarActividadPendiente = async (datos) => {
+      return await (
+        await fetch("seguimiento-tesis/eliminarActividadPendiente", {
+          method: "POST",
+          body: datos,
+        })
+      ).json();
+    };
+
+    const obtenerSeguimiento = async (datos) => {
+      return await (
+        await fetch("seguimiento-tesis/obtenerSeguimientoTesis", {
+          method: "POST",
+          body: datos,
+        })
+      ).json();
+    };
+
+    const obtenerActividadesConValidacionPendientes = async (datos) => {
+      return await (
+        await fetch(
+          "seguimiento-tesis/obtenerActividadesConValidacionPendientes",
+          { method: "POST", body: datos }
+        )
+      ).json();
+    };
+
+    const renderSeguimiento = (seguimiento) => {
+      actividadesPendientes.innerHTML = seguimiento
+        .filter((a) => a.estado == "1")
+        .map(
+          (a) =>
+            `<tr><td data-id_seguimiento="${a.id_seguimiento}">${a.apartado}</td></tr>`
+        )
+        .join("");
+    };
+
+    const renderActividadesConValidacion = (actividades) => {
+      actividadesConAprobacionPendiente.innerHTML = actividades
+        .map(
+          (a) => `
+      <tr>
+        <td data-id_seguimiento="${a.apartado_numero}">${a.apartado_texto}</td>
+        <td>${iconoVeredicto(a.veredicto_director)}</td>
+        <td>${iconoVeredicto(a.veredicto_sinodal1)}</td>
+        <td>${iconoVeredicto(a.veredicto_sinodal2)}</td>
+      </tr>
+    `
+        )
+        .join("");
+    };
+
+    const iconoVeredicto = (valor) => {
+      switch (valor) {
+        case "1":
+          return `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`;
+        case "2":
+          return `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`;
+        default:
+          return `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`;
+      }
+    };
+
+    const habilitarBotonesMoverEnCurso = () => {
+      botonesMoverEnCurso.forEach((btn) => (btn.disabled = false));
+    };
+
+    const enviarCorreo = (datos, nombreApartado) => {
+      datos.append("correo_alumno1", correoAlumno1);
+      datos.append("correo_alumno2", correoAlumno2);
+      datos.append("nombre_alumno1", nombreAlumno1);
+      datos.append("nombre_alumno2", nombreAlumno2);
+      datos.append("nombre_apartado", nombreApartado);
+      datos.append("id_proyecto", idProyecto);
+      datos.append("correoParaDocentes", false);
+
+      fetch("correo/enviarCorreo", { method: "POST", body: datos });
+    };
+
+    const renderIcon = (veredicto) => {
+      const icons = {
+        1: `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`,
+        2: `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`,
+      };
+      return (
+        icons[veredicto] ||
+        `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
+      );
+    };
+
+    const renderPendientes = (lista) => {
+      actividadesConAprobacionPendiente.innerHTML = lista
+        .map(
+          (actividad) => `
+        <tr>
+          <td data-id_seguimiento=${actividad.apartado_numero}>${
+            actividad.apartado_texto
+          }</td>
+          <td>${renderIcon(actividad.veredicto_director)}</td>
+          <td>${renderIcon(actividad.veredicto_sinodal1)}</td>
+          <td>${renderIcon(actividad.veredicto_sinodal2)}</td>
+        </tr>`
+        )
+        .join("");
+    };
+
+    const fetchJson = async (url, datos) => {
+      const res = await fetch(url, { method: "POST", body: datos });
+      return res.json();
+    };
+
+    const obtenerElementoAceptarAvance = (target) => {
+      switch (target.tagName) {
+        case "BUTTON":
+          return target.parentElement.previousElementSibling;
+        case "svg":
+          return target.parentElement.parentElement.previousElementSibling;
+        case "path":
+          return target.parentElement.parentElement.parentElement
+            .previousElementSibling;
+        default:
+          return null;
+      }
+    };
+
+    const crearDatos = (elemento, idProyecto) => {
+      const datos = new FormData();
+      datos.append("id_seguimiento", elemento.dataset.id_seguimiento);
+      datos.append("id_proyecto", idProyecto);
+      datos.append("veredicto", "1");
+      return datos;
+    };
+
+    const esAprobada = (actividad) => actividad.estado == "4";
+
+    const renderActividadAprobada = (actividad) =>
+      `<tr><td data-id_seguimiento=${actividad.id_seguimiento}>${actividad.apartado}</td></tr>`;
+
+    const actualizarActividadesAprobadas = async (datos) => {
+      const seguimiento = await fetchJson(
+        "seguimiento-tesis/obtenerSeguimientoTesis",
+        datos
+      );
+      actividadesAprobadas.innerHTML = seguimiento
+        .filter(esAprobada)
+        .map(renderActividadAprobada)
+        .join("");
+    };
+
+    const actualizarPendientes = async (datos) => {
+      const actividadesConValidacionPendiente = await fetchJson(
+        "seguimiento-tesis/obtenerActividadesConValidacionPendientes",
+        datos
+      );
+      renderPendientes(actividadesConValidacionPendiente);
+    };
+
+    const enviarCorreoNotificacion = (datos, elemento) => {
+      datos.append("correo_alumno1", correoAlumno1);
+      datos.append("correo_alumno2", correoAlumno2);
+      datos.append("nombre_alumno1", nombreAlumno1);
+      datos.append("nombre_alumno2", nombreAlumno2);
+      datos.append("nombre_apartado", elemento.innerText.trim());
+      datos.append("correoParaDocentes", false);
+
+      fetch("correo/enviarCorreo", { method: "POST", body: datos });
+    };
+
     botonesAceptarAvance.forEach((btnAceptarAvance) => {
-      let elemento;
       btnAceptarAvance.onclick = async (e) => {
-        switch (e.target.tagName) {
-          case "BUTTON":
-            elemento = e.target.parentElement.previousElementSibling;
-            break;
-          case "svg":
-            elemento =
-              e.target.parentElement.parentElement.previousElementSibling;
-            break;
-          case "path":
-            elemento =
-              e.target.parentElement.parentElement.parentElement
-                .previousElementSibling;
-            break;
+        const elemento = obtenerElementoAceptarAvance(e.target);
+        if (!elemento) return;
+
+        const datos = crearDatos(elemento, idProyecto);
+
+        const actividadMovida = await fetchJson(
+          "seguimiento-tesis/aprobarRechazarAvancesTesis",
+          datos
+        );
+
+        if (!actividadMovida) {
+          mostrarError("Ocurrió un error. Intentelo de nuevo más tarde");
+          return;
         }
 
-        const filaActividad = document.createElement("tr");
-        const actividad = document.createElement("td");
-        actividad.setAttribute(
-          "data-id_seguimiento",
-          elemento.dataset.id_seguimiento
-        );
-        actividad.innerText = elemento.innerText;
-        filaActividad.appendChild(actividad);
+        elemento.parentElement.remove();
 
-        const datos = new FormData();
-        datos.append("id_seguimiento", elemento.dataset.id_seguimiento);
-        datos.append("id_proyecto", idProyecto);
-        datos.append("veredicto", "1");
-
-        let peticion = await fetch(
-          "seguimiento-tesis/aprobarRechazarAvancesTesis",
-          {
-            method: "POST",
-            body: datos,
-          }
+        const saberSiElApartadoYaFueRevisado = await fetchJson(
+          "proyecto/saberSiElApartadoYaFueRevisado",
+          datos
         );
 
-        let actividadMovida = await peticion.json();
+        if (
+          saberSiElApartadoYaFueRevisado.saberSiElApartadoYaFueRevisado == "1"
+        ) {
+          const actividadEliminada = await fetchJson(
+            "seguimiento-tesis/eliminarActividadPendiente",
+            datos
+          );
 
-        if (actividadMovida) {
-          elemento.parentElement.remove();
-          peticion = await fetch("proyecto/saberSiElApartadoYaFueRevisado", {
-            method: "POST",
-            body: datos,
-          });
-
-          let saberSiElApartadoYaFueRevisado = await peticion.json();
-
-          //Si el apartado ya fue revisado
-          if (
-            saberSiElApartadoYaFueRevisado.saberSiElApartadoYaFueRevisado == "1"
-          ) {
-            peticion = await fetch(
-              "seguimiento-tesis/eliminarActividadPendiente",
-              {
-                method: "POST",
-                body: datos,
-              }
-            );
-
-            let actividadEliminada = await peticion.json();
-
-            if (actividadEliminada) {
-              peticion = await fetch(
-                "seguimiento-tesis/obtenerSeguimientoTesis",
-                {
-                  method: "POST",
-                  body: datos,
-                }
-              );
-
-              let seguimiento = await peticion.json();
-
-              actividadesAprobadas.innerHTML = "";
-              seguimiento.forEach((actividad) => {
-                if (actividad.estado == "4") {
-                  actividadesAprobadas.innerHTML += `
-                                <tr>
-                                    <td data-id_seguimiento=${actividad.id_seguimiento}>${actividad.apartado}</td>
-                                </tr>
-                                `;
-                }
-              });
-
-              actividadesConAprobacionPendiente.innerHTML = "";
-              peticion = await fetch(
-                "seguimiento-tesis/obtenerActividadesConValidacionPendientes",
-                {
-                  method: "POST",
-                  body: datos,
-                }
-              );
-
-              let actividadesConValidacionPendiente = await peticion.json();
-
-              actividadesConValidacionPendiente.forEach((actividad) => {
-                actividadesConAprobacionPendiente.innerHTML += `
-                                    <tr>
-                                        <td data-id_seguimiento=${
-                                          actividad.apartado_numero
-                                        }>${actividad.apartado_texto}</td>
-                                        <td>
-                                            ${
-                                              actividad.veredicto_director ==
-                                              "1"
-                                                ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                                : actividad.veredicto_director ==
-                                                  "2"
-                                                ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                                : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                            }
-                                        </td>
-                                        <td>
-                                            ${
-                                              actividad.veredicto_sinodal1 ==
-                                              "1"
-                                                ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                                : actividad.veredicto_sinodal1 ==
-                                                  "2"
-                                                ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                                : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                            }
-                                        </td>
-                                        <td>
-                                            ${
-                                              actividad.veredicto_sinodal2 ==
-                                              "1"
-                                                ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                                : actividad.veredicto_sinodal2 ==
-                                                  "2"
-                                                ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                                : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                            }
-                                        </td>
-                                    </tr>
-                                `;
-              });
-
-              // datos.append("correo_alumno1", "azr230502@gmail.com")
-              // datos.append("correo_alumno2", "zra230502@gmail.com")
-              datos.append("correo_alumno1", correoAlumno1);
-              datos.append("correo_alumno2", correoAlumno2);
-              datos.append("nombre_alumno1", nombreAlumno1);
-              datos.append("nombre_alumno2", nombreAlumno2);
-              datos.append("nombre_apartado", actividad.innerText.trim());
-              datos.append("id_proyecto", idProyecto);
-              datos.append("correoParaDocentes", false);
-
-              fetch("correo/enviarCorreo", {
-                method: "POST",
-                body: datos,
-              });
-            }
-          } else {
-            actividadesConAprobacionPendiente.innerHTML = "";
-            peticion = await fetch(
-              "seguimiento-tesis/obtenerActividadesConValidacionPendientes",
-              {
-                method: "POST",
-                body: datos,
-              }
-            );
-
-            let actividadesConValidacionPendiente = await peticion.json();
-
-            actividadesConValidacionPendiente.forEach((actividad) => {
-              actividadesConAprobacionPendiente.innerHTML += `
-                            <tr>
-                                <td data-id_seguimiento=${
-                                  actividad.apartado_numero
-                                }>${actividad.apartado_texto}</td>
-                                <td>
-                                    ${
-                                      actividad.veredicto_director == "1"
-                                        ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                        : actividad.veredicto_director == "2"
-                                        ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                        : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                    }
-                                </td>
-                                <td>
-                                    ${
-                                      actividad.veredicto_sinodal1 == "1"
-                                        ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                        : actividad.veredicto_sinodal1 == "2"
-                                        ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                        : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                    }
-                                </td>
-                                <td>
-                                    ${
-                                      actividad.veredicto_sinodal2 == "1"
-                                        ? `<i class="fa-solid fa-circle-check" style="color: #04a702;"></i>`
-                                        : actividad.veredicto_sinodal2 == "2"
-                                        ? `<i class="fa-solid fa-circle-xmark" style="color: #990a0a;"></i>`
-                                        : `<i class="fa-regular fa-hourglass-half" style="color: #FFD43B;"></i>`
-                                    }
-                                </td>
-                            </tr>
-                        `;
-            });
+          if (actividadEliminada) {
+            await actualizarActividadesAprobadas(datos);
+            await actualizarPendientes(datos);
+            enviarCorreoNotificacion(datos, elemento);
           }
         } else {
-          swal({
-            title: "Error",
-            text: "Ocurrió un error. Intentelo de nuevo más tarde",
-            icon: "error",
-          });
+          await actualizarPendientes(datos);
         }
       };
     });
@@ -1208,85 +1041,36 @@
     const codigoQR = document.querySelector("[data-qr]");
     const host = "https://coordinacionlti.serv00.net/";
 
-    const configurarDataTable = (datosAlmacena, paginacion, ordenamiento) => {
-      return {
-        responsive: true,
-        rowCallback: (row, data, index) => {
-          // Aquí puedes aplicar clases o estilos personalizados a las filas
-          $(row).addClass("tabla__fila-contenido");
-          $(row).find("td").addClass("tabla__celda");
-        },
-        orderCellsTop: true,
-        order: [], //Evitar el ordenamiento inicial de los datos
-        language: {
-          lengthMenu: `Mostrar _MENU_ ${datosAlmacena} por página`,
-          info: `${
-            paginacion
-              ? `Mostrando _START_ a _END_ de _TOTAL_ ${datosAlmacena}`
-              : ""
-          }`,
-          infoEmpty: `Mostrando 0 a 0 de 0 ${datosAlmacena}`,
-          infoFiltered: `(filtrado de _MAX_ ${datosAlmacena} totales)`,
-          paginate: {
-            first: `Primera`,
-            last: `Última`,
-            next: `Siguiente`,
-            previous: `Anterior`,
-          },
-          zeroRecords: `No se encontraron ${datosAlmacena}`,
-          emptyTable: `No se han registrado ${datosAlmacena}`,
-          loadingRecords: `Cargando...`,
-          processing: `Procesando...`,
-        },
-        searching: true, // Desactiva la barra de búsqueda
-        lengthMenu: [5, 10, 15, 20], //Cantidades de registros que se mostraran
-        autoWidth: false, // Asegura que DataTables no ajuste automáticamente el ancho
-        fixedColumns: true, // Asegura que las columnas se mantengan fijas si es necesario,
-        ordering: ordenamiento, // Desactiva el ordenamiento por columnas
-        paging: paginacion, // Desactiva la paginación
-      };
-    };
-
-    const tablaDetallesProyecto = new DataTable(
+    new DataTable( // NOSONAR: Este DataTable no se asigna a una variable porque no se va a manipular después de su creación
       "[data-tablaDetallesProyecto]",
-      configurarDataTable(
-        (datosAlmacena = "proyectos"),
-        (paginacion = false),
-        (ordenamiento = false)
-      )
-    );
+      configurarDataTable("proyectos", false, false)
+    ); 
+
     const tablaVotosAprobacion = new DataTable(
       "[data-tablaVotosAprobacion]",
-      configurarDataTable(
-        (datosAlmacena = "votos"),
-        (paginacion = true),
-        (ordenamiento = false)
-      )
-    );
-    let tablaSeguimientoProyecto = new DataTable(
-      "[data-tablaSeguimientoProyecto]",
-      configurarDataTable(
-        (datosAlmacena = "revisiones"),
-        (paginacion = true),
-        (ordenamiento = true)
-      )
-    );
-    const tablaEvaluacionesProyecto = new DataTable(
-      "[data-tablaEvaluacionesProyecto]",
-      configurarDataTable(
-        (datosAlmacena = "evaluaciones"),
-        (paginacion = false),
-        (ordenamiento = false)
-      )
+      configurarDataTable("votos", true, false)
     );
 
-    new QRious({
+    const tablaSeguimientoProyecto = new DataTable(
+      "[data-tablaSeguimientoProyecto]",
+      configurarDataTable("revisiones", true, true)
+    );
+
+    new DataTable( // NOSONAR: Este DataTable no se asigna a una variable porque no se va a manipular después de su creación
+      "[data-tablaEvaluacionesProyecto]",
+      configurarDataTable("evaluaciones", false, false)
+    );
+
+    const qr = new QRious({
       element: codigoQR,
       value: `${host}?id=${codigoQR.dataset.qr}`, // La URL o el texto
       size: 100,
-      backgroundAlpha: 1, // 0 para fondo transparente
       foreground: "black", // Color del QR
       level: "H", // Puede ser L,M,Q y H (L es el de menor nivel, H el mayor)
+    });
+
+    qr.set({
+      backgroundAlpha: 1, // 0 para fondo transparente
     });
 
     if (btnNuevaValidacion !== null) {
@@ -1322,7 +1106,7 @@
         });
 
         if (continuarInsercion) {
-          const textAreaValidaciones = await document.querySelector(
+          const textAreaValidaciones = document.querySelector(
             ".swal-content__textarea"
           );
           let recomendaciones = await textAreaValidaciones.value.trim();
@@ -1341,14 +1125,14 @@
             let validacionInsertada = await peticion.json();
 
             if (validacionInsertada) {
-              const ventanaExito = swal({
+              swal({
                 title: "Éxito",
                 text: "Revisión registrada correctamente",
                 icon: "success",
               });
               refrescarTabla(
-                (datos = datosValidacion),
-                (url = "seguimiento-producto/obtenerRevisiones"),
+                datosValidacion,
+                "seguimiento-producto/obtenerRevisiones",
                 tablaSeguimientoProyecto
               );
             } else {
@@ -1369,174 +1153,168 @@
       };
     }
 
-    const mostrarVentanaVoto = async (razones = "", voto = "") => {
-      const continuarInsercion = await swal({
-        title: "Voto de aprobación del proyecto",
-        content: {
-          element: "div",
-          attributes: {
-            innerHTML: `
-                            <div class="campo">
-                                <div class="contenedor-radiobuttons" style="justify-content: center; gap: 30px;">
-                                    <div class="botonEtiqueta" style="display:flex; flex-direction: column;">
-                                        <p style="font-size: 15px; margin: 0;" class="contenedor-radiobuttons__etiqueta-radiobutton">Aprobado</p>
-                                        <input type="radio" name="estado" id="aprobado" value="2" ${
-                                          voto == "2" ? "checked" : ""
-                                        }>
-                                    </div>
-                                    <div class="botonEtiqueta" style="display:flex; flex-direction: column;">
-                                        <p style="font-size: 15px; margin: 0;" class="contenedor-radiobuttons__etiqueta-radiobutton">Aprobado con observaciones</p>
-                                        <input type="radio" name="estado" id="aprobadoConObservaciones" value="1" ${
-                                          voto == "1" ? "checked" : ""
-                                        }> 
-                                    </div>
-                                    <div class="botonEtiqueta" style="display:flex; flex-direction: column;">
-                                        <p style="font-size: 15px; margin: 0;" class="contenedor-radiobuttons__etiqueta-radiobutton">Rechazado</p>
-                                        <input type="radio" name="estado" id="rechazado" value="0" ${
-                                          voto == "0" ? "checked" : ""
-                                        }>
-                                    </div>
-                                </div>
-                            </div>
-                            <textarea class="swal-content__textarea" id="myTextarea" placeholder="Exponga los motivos de su voto" rows="10" style="resize: none;">${razones}</textarea>
-                        `,
-          },
+    // Construye el formulario dinámico de votación
+    const crearFormularioVoto = (razones = "", voto = "") => ({
+      title: "Voto de aprobación del proyecto",
+      content: {
+        element: "div",
+        attributes: {
+          innerHTML: `
+        <div class="campo">
+          <div class="contenedor-radiobuttons" style="justify-content: center; gap: 30px;">
+            ${crearOpcionVoto("Aprobado", "A", voto)}
+            ${crearOpcionVoto("Aprobado con observaciones", "AO", voto)}
+            ${crearOpcionVoto("Rechazado", "R", voto)}
+          </div>
+        </div>
+        <textarea class="swal-content__textarea" id="myTextarea" placeholder="Exponga los motivos de su voto" rows="10" style="resize: none;">${razones}</textarea>
+      `,
         },
+      },
+      buttons: {
+        cancel: {
+          text: "Cancelar",
+          className: "btn btn-danger",
+          visible: true,
+        },
+        confirm: {
+          text: "Enviar voto",
+          className: "btn btn-success",
+          visible: true,
+        },
+      },
+    });
+
+    // Crea una opción de radio
+    const crearOpcionVoto = (texto, valor, voto) => `
+      <div class="botonEtiqueta" style="display:flex; flex-direction: column;">
+        <p style="font-size: 15px; margin: 0;" class="contenedor-radiobuttons__etiqueta-radiobutton">${texto}</p>
+        <input type="radio" name="estado" value="${valor}" ${
+      voto == valor ? "checked" : ""
+    }>
+      </div>
+    `;
+
+    // Valida que haya selección
+    const validarSeleccionVoto = async () => {
+      const seleccion = document.querySelector('input[name="estado"]:checked');
+      if (!seleccion) {
+        await swal({
+          title: "Dato faltante",
+          text: "Debes seleccionar una opción de voto",
+          icon: "warning",
+        });
+        return null;
+      }
+      return seleccion.value;
+    };
+
+    // Valida razones según voto
+    const validarRazones = async (razones, voto) => {
+      if (razones === "" && voto !== "A") {
+        await swal({
+          title: "Dato faltante",
+          text: "Por favor, indique los motivos de su voto",
+          icon: "warning",
+        });
+        return false;
+      }
+      return true;
+    };
+
+    // Confirmación del voto
+    const confirmarVoto = async (voto, nombreEstudiante) => {
+      const mensajes = {
+        A: "aprobar",
+        AO: "aprobar con observaciones",
+        R: "rechazar",
+      };
+
+      const mensaje = mensajes[voto] || "rechazar";
+
+      return swal({
+        title: "Confirmar voto",
+        text: `¿Realmente desea ${mensaje} la propuesta de proyecto de ${nombreEstudiante}?`,
+        icon: "warning",
         buttons: {
           cancel: {
             text: "Cancelar",
-            value: null,
-            visible: true,
             className: "btn btn-danger",
-            closeModal: true,
+            visible: true,
           },
           confirm: {
-            text: "Enviar voto",
-            value: true,
-            visible: true,
+            text: "Aceptar",
             className: "btn btn-success",
-            closeModal: true,
+            visible: true,
           },
         },
       });
+    };
 
-      if (continuarInsercion) {
-        const textAreaRazon = document.querySelector(".swal-content__textarea");
-        let razones = textAreaRazon.value.trim();
+    // Envía el voto al backend
+    const enviarVoto = async (datosVoto) => {
+      const peticion = await fetch("votacion/agregarEditarVoto", {
+        method: "POST",
+        body: datosVoto,
+      });
+      return peticion.json();
+    };
 
-        let voto = document.querySelector('input[name="estado"]:checked');
+    // Función principal simplificada
+    const mostrarVentanaVoto = async (razones = "", voto = "") => {
+      const continuar = await swal(crearFormularioVoto(razones, voto));
+      if (!continuar) return;
 
-        if (!voto) {
-          await swal({
-            title: "Dato faltante",
-            text: "Debes seleccionar una opción de voto",
-            icon: "warning",
-          });
-          // Volver a mostrar la ventana de votación
-          await mostrarVentanaVoto((razones = razones), (voto = ""));
-          return;
-        }
+      const textAreaRazon = document.querySelector(".swal-content__textarea");
+      razones = textAreaRazon.value.trim();
 
-        voto = voto.value; // Obtener el valor del voto seleccionado
+      voto = await validarSeleccionVoto();
+      if (!voto) return mostrarVentanaVoto(razones);
 
-        const datosVoto = new FormData();
-        datosVoto.append("id_profesor", inputNumeroEmpleado.value);
-        datosVoto.append("id_proyecto", idProyecto);
-        datosVoto.append("razones", razones);
-        datosVoto.append("voto", voto);
+      const razonesValidas = await validarRazones(razones, voto);
+      if (!razonesValidas) return mostrarVentanaVoto("", voto);
 
-        if (razones !== "" || (razones === "" && voto === "2")) {
-          let confirmacionVoto = await swal({
-            title: "Confirmar voto",
-            text: `¿Realmente desea ${
-              voto == "2"
-                ? "aprobar"
-                : voto == "1"
-                ? "aprobar con observaciones"
-                : "rechazar"
-            } la propuesta de proyecto de ${nombreEstudiante}?`,
-            icon: "warning",
-            buttons: {
-              cancel: {
-                text: "Cancelar",
-                value: null,
-                visible: true,
-                className: "btn btn-danger",
-                closeModal: true,
-              },
-              confirm: {
-                text: "Aceptar",
-                value: true,
-                visible: true,
-                className: "btn btn-success",
-                closeModal: true,
-              },
-            },
-          });
+      const confirmado = await confirmarVoto(voto, nombreEstudiante);
+      if (!confirmado) return mostrarVentanaVoto(razones, voto);
 
-          if (confirmacionVoto) {
-            let peticion = await fetch("votacion/agregarEditarVoto", {
-              method: "POST",
-              body: datosVoto,
-            });
+      const datosVoto = new FormData();
+      datosVoto.append("id_profesor", inputNumeroEmpleado.value);
+      datosVoto.append("id_proyecto", idProyecto);
+      datosVoto.append("razones", razones);
+      datosVoto.append("voto", voto);
 
-            let respuesta = await peticion.json();
+      const respuesta = await enviarVoto(datosVoto);
 
-            let mensajeExito = "";
-            let mensajeError = "";
+      const mensajes = {
+        agregar: [
+          "Voto registrado correctamente",
+          "Ocurrió un error al registrar el voto",
+        ],
+        editar: [
+          "Voto editado correctamente",
+          "Ocurrió un error al editar el voto",
+        ],
+      };
 
-            switch (respuesta.operacion) {
-              case "agregar":
-                mensajeExito = "Voto registrado correctamente";
-                mensajeError = "Ocurrió un error al registrar el voto";
-                break;
-              case "editar":
-                mensajeExito = "Voto editado correctamente";
-                mensajeError = "Ocurrió un error al editar el voto";
-                break;
-            }
+      const [mensajeExito, mensajeError] = mensajes[respuesta.operacion] || [
+        "Operación realizada",
+        "Error en la operación",
+      ];
 
-            if (respuesta.exito) {
-              swal({
-                title: "Éxito",
-                text: mensajeExito,
-                icon: "success",
-              });
-              refrescarTabla(
-                (datos = datosVoto),
-                (url = `${
-                  mostrarResultadosVotacion == "1"
-                    ? "votacion/obtenerVotos"
-                    : "votacion/obtenerVotoDocente"
-                }`),
-                tablaVotosAprobacion
-              );
-              btnNuevoVoto.style.display = "none";
-              btnEditarVoto.style.display = "inline-block";
+      if (respuesta.exito) {
+        swal({ title: "Éxito", text: mensajeExito, icon: "success" });
+        refrescarTabla(
+          datosVoto,
+          "votacion/obtenerVotoDocente",
+          tablaVotosAprobacion
+        );
+        btnNuevoVoto.style.display = "none";
+        btnEditarVoto.style.display = "inline-block";
 
-              if (mostrarResultadosVotacion == "1" && btnNuevoVoto !== null)
-                graficarResultados();
-            } else {
-              swal({
-                title: "Error",
-                text: mensajeError,
-                icon: "error",
-              });
-            }
-          } else {
-            await mostrarVentanaVoto((razones = razones), (voto = voto));
-            return;
-          }
-        } else {
-          await swal({
-            title: "Datos faltante",
-            text: "Por favor, indique los motivos de su voto",
-            icon: "warning",
-          });
-
-          await mostrarVentanaVoto((razones = ""), (voto = voto));
-          return;
-        }
+        if (mostrarResultadosVotacion == "1" && btnNuevoVoto !== null)
+          graficarResultados();
+      } else {
+        swal({ title: "Error", text: mensajeError, icon: "error" });
       }
     };
 
@@ -1624,6 +1402,12 @@
 
       tabla.clear();
 
+      const votos = {
+        0: "Rechazado",
+        1: "Aprobado con observaciones",
+        2: "Aprobado",
+      };
+
       switch (url) {
         case "seguimiento-producto/obtenerRevisiones":
           registros.forEach((registro) => {
@@ -1641,31 +1425,7 @@
           registros.forEach((registro) => {
             tabla.row
               .add([
-                registro["profesor"],
-                registro["voto"] == "2"
-                  ? "Aprobado"
-                  : registro["voto"] == "1"
-                  ? "Aprobado con observaciones"
-                  : "Rechazado",
-                registro["razones"] == ""
-                  ? "Sin observaciones"
-                  : registro["razones"],
-                registro["fecha"],
-                registro["hora"],
-              ])
-              .draw(false);
-          });
-          break;
-        case "votacion/obtenerVotos":
-          registros.forEach((registro) => {
-            tabla.row
-              .add([
-                registro["profesor"],
-                registro["voto"] == "2"
-                  ? "Aprobado"
-                  : registro["voto"] == "1"
-                  ? "Aprobado con observaciones"
-                  : "Rechazado",
+                votos[registro["voto"]],
                 registro["razones"] == ""
                   ? "Sin observaciones"
                   : registro["razones"],
@@ -1678,13 +1438,60 @@
       }
     };
 
+    // Función auxiliar para generar cada label del legend
+    const generarLabel = (label, index, dataset) => ({
+      text: label,
+      fillStyle: dataset.backgroundColor[index],
+      strokeStyle: dataset.borderColor[index],
+      lineWidth: dataset.borderWidth,
+      hidden: false,
+      index,
+    });
+
+    // Función auxiliar para generar las etiquetas del legend
+    const generarLabelsLegend = (chart, etiquetas) => {
+      const dataset = chart.data.datasets[0];
+      return etiquetas.map((label, index) =>
+        generarLabel(label, index, dataset)
+      );
+    };
+
+    // Función auxiliar para configurar las opciones de la gráfica
+    const obtenerOpcionesGrafica = (etiquetas) => ({
+      plugins: {
+        legend: {
+          display: true,
+          labels: {
+            generateLabels: (chart) => generarLabelsLegend(chart, etiquetas),
+          },
+        },
+      },
+      scales: {
+        x: {
+          type: "category",
+          ticks: {
+            maxRotation: 0,
+            minRotation: 0,
+            autoSkip: true,
+            maxTicksLimit: 10,
+          },
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1,
+          },
+        },
+      },
+    });
+
     const crearGraficaBarras = (
       etiquetas,
       datos,
       coloresBordes,
       coloresFondo
     ) => {
-      let config = {
+      const config = {
         type: "bar",
         data: {
           labels: etiquetas,
@@ -1698,44 +1505,7 @@
             },
           ],
         },
-        options: {
-          plugins: {
-            legend: {
-              display: true,
-              labels: {
-                generateLabels: (chart) => {
-                  const dataset = chart.data.datasets[0];
-                  const labels = etiquetas;
-                  return labels.map((label, index) => ({
-                    text: label,
-                    fillStyle: dataset.backgroundColor[index],
-                    strokeStyle: dataset.borderColor[index],
-                    lineWidth: dataset.borderWidth,
-                    hidden: false,
-                    index: index,
-                  }));
-                },
-              },
-            },
-          },
-          scales: {
-            x: {
-              type: "category",
-              ticks: {
-                maxRotation: 0, // Evita la rotación de las etiquetas
-                minRotation: 0, // Evita la rotación de las etiquetas
-                autoSkip: true, // Ajusta las etiquetas si son demasiadas
-                maxTicksLimit: 10, // Limita la cantidad de etiquetas visibles
-              },
-            },
-            y: {
-              beginAtZero: true,
-              ticks: {
-                stepSize: 1, // Asegura que solo se muestren cantidades enteras
-              },
-            },
-          },
-        },
+        options: obtenerOpcionesGrafica(etiquetas),
       };
 
       if (!primeraGrafica) graficoVotaciones.destroy();
@@ -1744,63 +1514,73 @@
       graficoVotaciones = new Chart(graficaVotos, config);
     };
 
-    const graficarResultados = async () => {
-      if (mostrarResultadosVotacion == "1") {
-        let id_proyecto = new FormData();
-        id_proyecto.append("id_proyecto", idProyecto);
-        let peticion = await fetch("votacion/obtenerResultadosVotacion", {
-          method: "POST",
-          body: id_proyecto,
-        });
-
-        let resultadosVotacion = await peticion.json();
-
-        if (
-          parseInt(resultadosVotacion.cantidad_votos_aprobatorios) >
-          parseInt(resultadosVotacion.cantidad_votos_no_aprobatorios)
-        ) {
-          etiquetaResultadoVotacion.classList.remove("bg-red", "bg-gray");
-          etiquetaResultadoVotacion.classList.add("bg-green");
-          etiquetaResultadoVotacion.innerText = "Proyecto aprobado";
-          if (btnReiniciarVotacion !== null)
-            btnReiniciarVotacion.disabled = true;
-        } else if (
-          parseInt(resultadosVotacion.cantidad_votos_aprobatorios) <
-          parseInt(resultadosVotacion.cantidad_votos_no_aprobatorios)
-        ) {
-          etiquetaResultadoVotacion.classList.remove("bg-green", "bg-gray");
-          etiquetaResultadoVotacion.classList.add("bg-red");
-          etiquetaResultadoVotacion.innerText = "Proyecto rechazado";
-          if (btnReiniciarVotacion !== null)
-            btnReiniciarVotacion.disabled = false;
-        } else {
-          etiquetaResultadoVotacion.classList.remove("bg-red", "bg-green");
-          etiquetaResultadoVotacion.classList.add("bg-gray");
-          etiquetaResultadoVotacion.innerText = "Empate de votos";
-
-          if (btnReiniciarVotacion !== null)
-            btnReiniciarVotacion.disabled =
-              resultadosVotacion.cantidad_votos_aprobatorios === null &&
-              resultadosVotacion.cantidad_votos_no_aprobatorios === null;
-        }
-
-        crearGraficaBarras(
-          (etiquetas = ["Aprobado", "Rechazado"]),
-          (datos = [
-            resultadosVotacion.cantidad_votos_aprobatorios,
-            resultadosVotacion.cantidad_votos_no_aprobatorios,
-          ]),
-          (coloresBordes = ["rgba(44, 218, 38, 1)", "rgba(240, 47, 47, 1)"]),
-          (coloresFondo = ["rgba(44, 218, 38, 0.2)", "rgba(240, 47, 47, 0.2)"])
-        );
-      } else
-        crearGraficaBarras(
-          (etiquetas = ["Aprobado", "Rechazado"]),
-          (datos = [0, 0]),
-          (coloresBordes = ["rgba(44, 218, 38, 1)", "rgba(240, 47, 47, 1)"]),
-          (coloresFondo = ["rgba(44, 218, 38, 0.2)", "rgba(240, 47, 47, 0.2)"])
-        );
+    const obtenerClaseYTexto = (aprobados, noAprobados) => {
+      if (aprobados > noAprobados)
+        return {
+          clase: "bg-green",
+          texto: "Proyecto aprobado",
+          disabled: true,
+        };
+      if (aprobados < noAprobados)
+        return {
+          clase: "bg-red",
+          texto: "Proyecto rechazado",
+          disabled: false,
+        };
+      return {
+        clase: "bg-gray",
+        texto: "Empate de votos",
+        disabled: aprobados === null && noAprobados === null,
+      };
     };
+
+    const graficarResultados = async () => {
+      if (mostrarResultadosVotacion !== "1") {
+        crearGraficaBarras(
+          ["Aprobado", "Rechazado"],
+          [0, 0],
+          ["rgba(44, 218, 38, 1)", "rgba(240, 47, 47, 1)"],
+          ["rgba(44, 218, 38, 0.2)", "rgba(240, 47, 47, 0.2)"]
+        );
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("id_proyecto", idProyecto);
+
+      const peticion = await fetch("votacion/obtenerResultadosVotacion", {
+        method: "POST",
+        body: formData,
+      });
+      const resultados = await peticion.json();
+
+      const aprobados = parseInt(resultados.cantidad_votos_aprobatorios);
+      const noAprobados = parseInt(resultados.cantidad_votos_no_aprobatorios);
+
+      const { clase, texto, disabled } = obtenerClaseYTexto(
+        aprobados,
+        noAprobados
+      );
+
+      etiquetaResultadoVotacion.classList.remove(
+        "bg-red",
+        "bg-green",
+        "bg-gray"
+      );
+      etiquetaResultadoVotacion.classList.add(clase);
+      etiquetaResultadoVotacion.innerText = texto;
+
+      if (btnReiniciarVotacion !== null)
+        btnReiniciarVotacion.disabled = disabled;
+
+      crearGraficaBarras(
+        ["Aprobado", "Rechazado"],
+        [aprobados || 0, noAprobados || 0],
+        ["rgba(44, 218, 38, 1)", "rgba(240, 47, 47, 1)"],
+        ["rgba(44, 218, 38, 0.2)", "rgba(240, 47, 47, 0.2)"]
+      );
+    };
+
     semestre == "5" && graficarResultados();
   });
 })();

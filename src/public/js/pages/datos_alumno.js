@@ -1,233 +1,123 @@
 (() => {
-    document.addEventListener("DOMContentLoaded", () => {
-        const formularioActualizarDatos = document.querySelector("[data-formulario]")
-        const nombresUsuario = document.querySelectorAll("[data-nombreUsuario]")
-        const errores = document.querySelectorAll(".formulario-datos__mensaje-error")
-        const inputs = document.querySelectorAll("input[type='text'], input[type='email'], input[type='password']")
-        const selectGrado = document.querySelector("select")
-        const opcionSeleccionada = new Array(selectGrado.children.length)
-        const btnMostrarContrasenia = document.querySelectorAll("[data-mostrarClave]")
+  document.addEventListener("DOMContentLoaded", () => {
+    const formularioActualizarDatos =
+      document.querySelector("[data-formulario]");
+    const mensajesError = document.querySelectorAll("[data-mensaje-error]");
+    const btnMostrarContrasenia = document.querySelectorAll(
+      "[data-mostrarClave]"
+    );
 
-        btnMostrarContrasenia.forEach(boton => {
-            boton.onclick = () => {
-                if (formularioActualizarDatos.contrasenia.type === 'password') {
-                    formularioActualizarDatos.contrasenia.type = 'text'
-                    formularioActualizarDatos.confirmar_contrasenia.type = 'text'
-                    btnMostrarContrasenia[0].innerHTML = '<i class="fa fa-eye-slash"></i>'
-                    btnMostrarContrasenia[1].innerHTML = '<i class="fa fa-eye-slash"></i>'
-                } else {
-                    formularioActualizarDatos.contrasenia.type = 'password'
-                    formularioActualizarDatos.confirmar_contrasenia.type = 'password'
-                    btnMostrarContrasenia[0].innerHTML = '<i class="fa fa-eye"></i>'
-                    btnMostrarContrasenia[1].innerHTML = '<i class="fa fa-eye"></i>'
-                }
-            }
-        })
+    btnMostrarContrasenia.forEach((boton) => {
+      boton.onclick = () => alternarVisibilidadContrasenia(btnMostrarContrasenia, formularioActualizarDatos);
+    });
 
-        const detectarOpcionSeleccionada = () => {
-            for (let i = 0; i < 4; i++)
-                opcionSeleccionada[i] = selectGrado.children[i].selected
+    //Limpieza de errores para el campo de teléfono
+    formularioActualizarDatos.telefono.oninput = () => (mensajesError[0].innerHTML = "");
+
+    //Limpieza de errores para las contraseñas
+    formularioActualizarDatos.contrasenia.oninput = () => {
+      mensajesError[1].innerHTML = "";
+      mensajesError[2].innerHTML = "";
+    };
+    formularioActualizarDatos.confirmar_contrasenia.oninput = () => {
+      mensajesError[1].innerHTML = "";
+      mensajesError[2].innerHTML = "";
+    };
+
+    const restringirSoloNumeros = (e) => {
+      let key = window.Event ? e.which : e.keyCode;
+      let char = String.fromCharCode(key);
+      let regex = /^\d*$/;
+
+      // Detectar si la tecla presionada es Enter (código 13)
+      if (key === 13) return true;
+
+      if (!regex.test(char)) {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    formularioActualizarDatos.telefono.onkeypress = restringirSoloNumeros;
+
+    const validarCampos = () => {
+      let hayErrores = false;
+
+      //Validaciones para la contraseña
+      if (formularioActualizarDatos.contrasenia.value.trim() != "") {
+        if (
+          formularioActualizarDatos.confirmar_contrasenia.value.trim() == ""
+        ) {
+          hayErrores = true;
+          mensajesError[2].innerText = "Por favor, confirma la contraseña";
+          formularioActualizarDatos.confirmar_contrasenia.focus();
+        } else if (
+          formularioActualizarDatos.contrasenia.value !=
+          formularioActualizarDatos.confirmar_contrasenia.value
+        ) {
+          hayErrores = true;
+          mensajesError[1].innerText = "Las contraseñas no coinciden";
+          formularioActualizarDatos.contrasenia.focus();
         }
+      }
+      //Validaciones para el telefono
+      if (
+        formularioActualizarDatos.telefono.validity.valueMissing ||
+        formularioActualizarDatos.telefono.value.trim() == ""
+      ) {
+        hayErrores = true;
+        mensajesError[0].innerText = "Por favor, escriba su teléfono";
+        formularioActualizarDatos.telefono.focus();
+      } else if (formularioActualizarDatos.telefono.validity.tooShort) {
+        hayErrores = true;
+        mensajesError[0].innerText = "El número de teléfono debe de tener 10 digitos";
+        formularioActualizarDatos.telefono.focus();
+      }
 
-        detectarOpcionSeleccionada()
+      return hayErrores;
+    };
 
-        for (let i = 1; i < inputs.length; i++)
-            inputs[i].oninput = () => errores[i - 1].innerText = ""
+    const actualizarDatosUsuario = async () => {
+      const datosFormulario = new FormData(formularioActualizarDatos);
+      let peticion = await fetch("datos-alumno/actualizarDatos", {
+        method: "POST",
+        body: datosFormulario,
+      });
 
-        //Limpieza de errores para las contraseñas
-        inputs[7].oninput = () => {
-            errores[6].innerHTML = ""
-            errores[7].innerHTML = ""
-        }
-        inputs[8].oninput = () => {
-            errores[6].innerHTML = ""
-            errores[7].innerHTML = ""
-        }
+      let respuestaPeticion = await peticion.json();
 
-        const restringirSoloLetras = e => {
-            let key = window.Event ? e.which : e.keyCode
-            let char = String.fromCharCode(key)
-            let regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s-]*$/;
-            if (!regex.test(char)) {
-                e.preventDefault()
-                return false
-            }
-        }
+      if (respuestaPeticion.operacion_exitosa) {
+        swal({
+          title: "Éxito",
+          text: "Se han actualizado correctamente sus datos",
+          icon: "success",
+        });
+      }
+      else if (respuestaPeticion.error){
+        swal({
+          title: "Error",
+          text: `${respuestaPeticion.error}`,
+          icon: "error",
+        });
+      }
+      else if (
+        respuestaPeticion.error.includes("Duplicate entry") &&
+        respuestaPeticion.error.includes("alumnos.telefono_UNIQUE")
+      ) {
+        swal({
+          title: "Error",
+          text: `Ya existe un alumno con ese teléfono. Por favor modifiqué sus datos e intentelo nuevamente`,
+          icon: "error",
+        }).then(() => {
+          formularioActualizarDatos.telefono.focus();
+          mensajesError[0].innerHTML = `Ya existe un alumno con ese teléfono`;
+        });
+      }
+    };
 
-        const restringirSoloNumeros = e => {
-            let key = window.Event ? e.which : e.keyCode
-            let char = String.fromCharCode(key)
-            let regex = /^[0-9]*$/
-
-            // Detectar si la tecla presionada es Enter (código 13)
-            if (key === 13)
-                return true
-
-            if (!regex.test(char)) {
-                e.preventDefault()
-                return false
-            }
-        }
-
-        formularioActualizarDatos.apellido_paterno.onkeypress = restringirSoloLetras
-        formularioActualizarDatos.apellido_materno.onkeypress = restringirSoloLetras
-        formularioActualizarDatos.nombre.onkeypress = restringirSoloLetras
-        formularioActualizarDatos.telefono.onkeypress = restringirSoloNumeros
-
-        const validarCampos = () => {
-            let hayErrores = false
-            let regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s-]*$/;
-
-            //Validaciones para la contraseña
-            if (formularioActualizarDatos.contrasenia.value.trim() != "") {
-                if (formularioActualizarDatos.confirmar_contrasenia.value.trim() == "") {
-                    hayErrores = true;
-                    errores[7].innerText = "Por favor, confirma la contraseña"
-                    formularioActualizarDatos.confirmar_contrasenia.focus()
-                }
-                else if (formularioActualizarDatos.contrasenia.value != formularioActualizarDatos.confirmar_contrasenia.value) {
-                    hayErrores = true;
-                    errores[6].innerText = "Las contraseñas no coinciden"
-                    formularioActualizarDatos.contrasenia.focus()
-                }
-            }
-            //Validaciones para el usuario
-            if (formularioActualizarDatos.usuario.validity.valueMissing || formularioActualizarDatos.usuario.value.trim() == "") {
-                hayErrores = true;
-                errores[5].innerText = "Por favor, escriba su usuario"
-                formularioActualizarDatos.usuario.focus()
-            }
-            //Validaciones para el correo electrónico
-            if (formularioActualizarDatos.email.validity.valueMissing || formularioActualizarDatos.email.value.trim() == "") {
-                hayErrores = true;
-                errores[4].innerText = "Por favor, escriba su correo electrónico"
-                formularioActualizarDatos.email.focus()
-            }
-            else if (formularioActualizarDatos.email.validity.patternMismatch) {
-                hayErrores = true;
-                errores[4].innerText = "Por favor, escriba su correo institucional. Ejemplo: usuario@uaeh.edu.mx"
-                formularioActualizarDatos.email.focus()
-            }
-            //Validaciones para el telefono
-            if (formularioActualizarDatos.telefono.validity.valueMissing || formularioActualizarDatos.telefono.value.trim() == "") {
-                hayErrores = true;
-                errores[3].innerText = "Por favor, escriba su teléfono"
-                formularioActualizarDatos.telefono.focus()
-            }
-            else if (formularioActualizarDatos.telefono.validity.tooShort) {
-                hayErrores = true;
-                errores[3].innerText = "El número de teléfono debe de tener 10 digitos"
-                formularioActualizarDatos.telefono.focus()
-            }
-
-            //Validaciones para el nombre
-            if (formularioActualizarDatos.nombre.validity.valueMissing || formularioActualizarDatos.nombre.value.trim() == "") {
-                hayErrores = true;
-                errores[2].innerText = "Por favor, escriba su nombre"
-                formularioActualizarDatos.nombre.focus()
-            }
-            else if (!regex.test(formularioActualizarDatos.nombre.value)) {
-                hayErrores = true;
-                errores[2].innerText = "El nombre no puede contener números, símbolos o signos."
-                formularioActualizarDatos.nombre.focus()
-            }
-            //Validaciones para el apellido materno
-            if (formularioActualizarDatos.apellido_materno.validity.valueMissing || formularioActualizarDatos.apellido_materno.value.trim() == "") {
-                hayErrores = true;
-                errores[1].innerText = "Por favor, escriba su apellido materno"
-                formularioActualizarDatos.apellido_materno.focus()
-            }
-            else if (!regex.test(formularioActualizarDatos.apellido_materno.value)) {
-                hayErrores = true;
-                errores[1].innerText = "El apellido materno no puede contener números, símbolos o signos."
-                formularioActualizarDatos.apellido_materno.focus()
-            }
-            //Validaciones para el apellido paterno
-            if (formularioActualizarDatos.apellido_paterno.validity.valueMissing || formularioActualizarDatos.apellido_paterno.value.trim() == "") {
-                hayErrores = true;
-                errores[0].innerText = "Por favor, escriba su apellido paterno"
-                formularioActualizarDatos.apellido_paterno.focus()
-            } else if (!regex.test(formularioActualizarDatos.apellido_paterno.value)) {
-                hayErrores = true;
-                errores[0].innerText = "El apellido paterno no puede contener números, símbolos o signos."
-                formularioActualizarDatos.apellido_paterno.focus()
-            }
-
-            return hayErrores
-        }
-
-        const actualizarDatosUsuario = async () => {
-            const datosFormulario = new FormData(formularioActualizarDatos)
-            let peticion = await fetch("datos-alumno/actualizarDatos", {
-                "method": "POST",
-                "body": datosFormulario
-            })
-
-            let respuestaPeticion = await peticion.json()
-
-            if(respuestaPeticion.error){
-                swal({
-                    "title": "Error",
-                    "text": `${respuestaPeticion.error}`,
-                    "icon": "error"
-                })
-            }
-            else if (respuestaPeticion.status == 1) {
-                swal({
-                    "title": "Éxito",
-                    "text": "Se han actualizado correctamente sus datos",
-                    "icon": "success"
-                }).then(() => {
-                    nombresUsuario[0].innerHTML = `${formularioActualizarDatos.apellido_paterno.value} ${formularioActualizarDatos.apellido_materno.value} ${formularioActualizarDatos.nombre.value}`
-                    nombresUsuario[1].innerHTML = `${formularioActualizarDatos.apellido_paterno.value} ${formularioActualizarDatos.apellido_materno.value} ${formularioActualizarDatos.nombre.value}
-                    <small>Proyectos terminales</small>`
-                })
-            }
-            else {
-                if (respuestaPeticion.error.includes("Duplicate entry")) {
-                    let variableDuplicada = ""
-
-                    if (respuestaPeticion.error.includes("alumnos.usuario_UNIQUE"))
-                        variableDuplicada = "nombre de usuario" //9
-                    if (respuestaPeticion.error.includes("alumnos.email_UNIQUE"))
-                        variableDuplicada = "correo electrónico" // 8
-                    if (respuestaPeticion.error.includes("alumnos.telefono_UNIQUE"))
-                        variableDuplicada = "número de teléfono" // 7
-                    if (respuestaPeticion.error.includes("alumnos.PRIMARY"))
-                        variableDuplicada = "número de cuenta" //0
-
-                    swal({
-                        "title": "Error",
-                        "text": `Ya existe un alumno con ese ${variableDuplicada}. Por favor modifiqué sus datos e intentelo nuevamente`,
-                        "icon": "error"
-                    }).then(() => {
-                        switch (variableDuplicada) {
-                            case "número de cuenta":
-                                formularioActualizarDatos.numero_empleado.focus()
-                                errores[0].innerHTML = `Ya existe un alumno con ese ${variableDuplicada}`
-                                break
-                            case "número de teléfono":
-                                formularioActualizarDatos.telefono.focus()
-                                errores[3].innerHTML = `Ya existe un alumno con ese ${variableDuplicada}`
-                                break
-                            case "correo electrónico":
-                                formularioActualizarDatos.email.focus()
-                                errores[4].innerHTML = `Ya existe un alumno con ese ${variableDuplicada}`
-                                break
-                            case "nombre de usuario":
-                                formularioActualizarDatos.usuario.focus()
-                                errores[5].innerHTML = `Ya existe un alumno con ese ${variableDuplicada}`
-                                break
-                        }
-                    })
-                }
-            }
-        }
-
-        formularioActualizarDatos.onsubmit = async e => {
-            e.preventDefault()
-            if (!validarCampos())
-                actualizarDatosUsuario()
-        }
-    })
-})()
+    formularioActualizarDatos.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!validarCampos()) actualizarDatosUsuario();
+    };
+  });
+})();

@@ -4,10 +4,20 @@ namespace Esti\GestorProyectosLti\Config;
 
 class DatabaseConfig
 {
-    public const string HOST = "localhost"; //Si trabajas con XAMPP, WAMP o alguna instalación local de apache utilizar localhost, si utilizas Docker, utilizar el nombre del contenedor MySQL
-    public const string DB = "proyectos_terminales_lti";
-    public const string USER = "root";
-    public const string PASSWORD = "QgiLAgj9hwst9MX_BQG2";
+    public static string $host;
+    public static string $db;
+    public static string $user;
+    public static string $password;
+    public static int $port;
+
     public const string CHARSET = "utf8mb4";
-    public const int PORT = 3306;
+
+    public static function init(): void
+    {
+        self::$host = getenv('DB_HOST') ?: '';
+        self::$db = getenv('DB_NAME') ?: '';
+        self::$user = getenv('DB_USER') ?: '';
+        self::$password = getenv('DB_PASSWORD') ?: '';
+        self::$port = (int)(getenv('DB_PORT') ?: "0");
+    }
 }

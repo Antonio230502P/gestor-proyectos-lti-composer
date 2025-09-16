@@ -12,7 +12,7 @@ class DatosAlumnoModel extends DatosUsuarioModel
         );
     }
 
-    public function actualizarDatosAlumno(array $datos): bool
+    public function actualizarDatosAlumno(array $datos): mixed
     {
         return $this->actualizarDatosUsuario(
             datos: $datos,
