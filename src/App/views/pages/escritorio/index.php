@@ -30,59 +30,99 @@
                 </div>
                 <div class="contenedor-boton contenedor-boton_derecha">
                     <button class="btn btn-success" data-btnLimpiarFiltros>
-                        <i class="fa-solid fa-broom"></i> Limpiar filtros
+                        <i class="fa-solid fa-broom"></i> Limpiar todos los filtros
                     </button>
                 </div>
                 <div class="contenedor-filtros">
                     <div class="contenedor-filtros__filtro">
                         <label for="filtroProyecto1">Proyecto: </label>
-                        <select id="filtroProyecto1" data-filtro="proyecto1">
-                            <option value="">Todos</option>
-                            <?php foreach ($datos["nombres_todos_proyectos"] as $nombreProyecto) { ?>
-                                <option value="<?= $nombreProyecto ?>"><?= $nombreProyecto ?></option>
-                            <?php } ?>
-                        </select>
+                        <div class="contenedor-filtros__select-boton">
+                            <select id="filtroProyecto1" data-filtro="proyecto1">
+                                <option value="">Todos</option>
+                                <?php foreach ($datos["nombres_todos_proyectos"] as $nombreProyecto) { ?>
+                                    <option value="<?= $nombreProyecto ?>"><?= $nombreProyecto ?></option>
+                                <?php } ?>
+                            </select>
+                            <button class="btn btn-success" data-btnLimpiarFiltro="1">
+                                <i class="fa-solid fa-broom"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="contenedor-filtros__filtro">
                         <label for="filtroAlumno">Alumno(s): </label>
-                        <select id="filtroAlumno" data-filtro="alumno_1">
-                            <option value="">Todos</option>
-                            <?php foreach ($datos["nombres_todos_alumnos"] as $nombreAlumno) { ?>
-                                <option value="<?= $nombreAlumno ?>"><?= $nombreAlumno ?></option>
-                            <?php } ?>
-                        </select>
+                        <div class="contenedor-filtros__select-boton">
+                            <select id="filtroAlumno" data-filtro="alumno_1">
+                                <option value="">Todos</option>
+                                <?php foreach ($datos["nombres_todos_alumnos"] as $nombreAlumno) { ?>
+                                    <option value="<?= $nombreAlumno ?>"><?= $nombreAlumno ?></option>
+                                <?php } ?>
+                            </select>
+                            <button class="btn btn-success" data-btnLimpiarFiltro="2">
+                                <i class="fa-solid fa-broom"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="contenedor-filtros__filtro">
+                        <label for="filtroGeneracion">Generación: </label>
+                        <div class="contenedor-filtros__select-boton">
+                            <select id="filtroGeneracion" data-filtro="generacion">
+                                <option value="">Todas</option>
+                                <?php foreach ($datos["generaciones"] as $generacion) { ?>
+                                    <option value="<?= $generacion ?>"><?= $generacion ?></option>
+                                <?php } ?>
+                            </select>
+                            <button class="btn btn-success" data-btnLimpiarFiltro="3">
+                                <i class="fa-solid fa-broom"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="contenedor-filtros__filtro">
                         <label for="filtroSemestre1">Semestre: </label>
-                        <select id="filtroSemestre1" data-filtro="semestre1">
-                            <option value="">Todos</option>
-                            <option value="5">5to</option>
-                            <option value="6">6to</option>
-                            <option value="7">7mo</option>
-                            <option value="8">8vo</option>
-                            <option value="9">9no</option>
-                        </select>
+                        <div class="contenedor-filtros__select-boton">
+                            <select id="filtroSemestre1" data-filtro="semestre1">
+                                <option value="">Todos</option>
+                                <option value="5">5to</option>
+                                <option value="6">6to</option>
+                                <option value="7">7mo</option>
+                                <option value="8">8vo</option>
+                                <option value="9">9no</option>
+                            </select>
+                            <button class="btn btn-success" data-btnLimpiarFiltro="4">
+                                <i class="fa-solid fa-broom"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="contenedor-filtros__filtro">
                         <label for="filtroCondicion1">Condición: </label>
-                        <select id="filtroCondicion1" data-filtro="condicion1">
-                            <option value="">Todas</option>
-                            <option value="Regular">Regular</option>
-                            <option value="Irregular">Irregular</option>
-                        </select>
+                        <div class="contenedor-filtros__select-boton">
+                            <select id="filtroCondicion1" data-filtro="condicion1">
+                                <option value="">Todas</option>
+                                <option value="Regular">Regular</option>
+                                <option value="Irregular">Irregular</option>
+                            </select>
+                            <button class="btn btn-success" data-btnLimpiarFiltro="5">
+                                <i class="fa-solid fa-broom"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="contenedor-filtros__filtro">
                         <label for="filtroProfesor1">Profesor: </label>
-                        <select id="filtroProfesor1" data-filtro="profesor1">
-                            <option value="">Todos</option>
-                            <?php foreach ($datos["nombres_todos_profesores"] as $nombreProfesor) {
-                                $nombreProfesor = $nombreProfesor === null ? $datos["SIN_ASIGNAR"] : trim($nombreProfesor) ?>
-                                <option value="<?= $nombreProfesor ?>">
-                                    <?= $nombreProfesor ?>
-                                </option>
-                            <?php } ?>
-                        </select>
+                        <div class="contenedor-filtros__select-boton">
+                            <select id="filtroProfesor1" data-filtro="profesor1">
+                                <option value="">Todos</option>
+                                <?php foreach ($datos["nombres_todos_profesores"] as $nombreProfesor) {
+                                    $nombreProfesor = $nombreProfesor === null ? $datos["SIN_ASIGNAR"] : trim($nombreProfesor) ?>
+                                    <option value="<?= $nombreProfesor ?>">
+                                        <?= $nombreProfesor ?>
+                                    </option>
+                                <?php } ?>
+                            </select>
+                            <button class="btn btn-success" data-btnLimpiarFiltro="6">
+                                <i class="fa-solid fa-broom"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="table table-responsive">
@@ -91,6 +131,7 @@
                             <tr>
                                 <th class="tabla__celda tabla__celda_colores_encabezado dt-center">Proyecto</tht>
                                 <th class="tabla__celda tabla__celda_colores_encabezado dt-center">Alumno(s)</th>
+                                <th class="tabla__celda tabla__celda_colores_encabezado dt-center">Generación</th>
                                 <th class="tabla__celda tabla__celda_colores_encabezado dt-center">Semestre</th>
                                 <th class="tabla__celda tabla__celda_colores_encabezado dt-center">Condicion</th>
                                 <th class="tabla__celda tabla__celda_colores_encabezado dt-center">Director</th>
@@ -108,7 +149,11 @@
                                     <td class="tabla__celda">
                                         <?= trim($proyecto['alumno_1']) . ((isset($proyecto['alumno_2']) && $proyecto['alumno_2'] !== "") ? (", " . trim($proyecto['alumno_2'])) : "") ?>
                                     </td>
-                                    <td class="tabla__celda" style="text-align:center;"><?= $proyecto['semestre'] ?>
+                                    <td class="tabla__celda">
+                                        <?= $proyecto['generacion'] ?>
+                                    </td>
+                                    <td class="tabla__celda" style="text-align:center;">
+                                        <?= $proyecto['semestre'] ?>
                                     </td>
                                     <td class="tabla__celda">
                                         <?= $proyecto['estatus_academico'] == "R" ? 'Regular' : 'Irregular' ?>

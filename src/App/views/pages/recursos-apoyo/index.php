@@ -10,176 +10,163 @@
                 <div class="contenedor-titulo_centrado">
                     <h2>Recursos de apoyo</h2>
                 </div>
+                <button class="btn btn-success" data-agregar-recurso>
+                    <i class="fa fa-plus-circle"></i> Agregar
+                </button>
+
+                <div class="contenedor-checkboxes">
+                    <label><input type="checkbox" name="semestres" value="" checked> Todos</label>
+                    <label><input type="checkbox" name="semestres" value="5to"> 5to</label>
+                    <label><input type="checkbox" name="semestres" value="6to"> 6to</label>
+                    <label><input type="checkbox" name="semestres" value="7mo"> 7mo</label>
+                    <label><input type="checkbox" name="semestres" value="8vo"> 8vo</label>
+                    <label><input type="checkbox" name="semestres" value="9no"> 9no</label>
+                </div>
+
+                <div class="contenedor-filtro-texto">
+                    <input class="formulario-datos__control" type="text" data-filtroTextoRecursos placeholder="Buscar por nombre de archivo...">
+                </div>
+
                 <div class="recursos">
                     <?php switch ($datos["semestre"]) {
-                        case "5": ?>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Plantilla para la propuesta de Proyecto Terminal
-                                        (PT)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/word-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/plantilla_propuesta_proyecto_terminal.docx"
-                                    class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Guía para el estudiante Propuesta de PT</strong>
-                                </p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/guia_propuesta_pt.pdf" class="btn btn-info"
-                                    target="__blank"><i class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 5to (Propuesta de proyecto)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_5to.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                        <?php break;
-                        case "6": ?>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Plantilla poster</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/powerpoint-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/plantilla_poster.pptx" class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 6to (Poster)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_6to.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                        <?php break;
-                        case "7": ?>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Formato de tesis</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/word-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/formato_tesis.docx" class="btn btn-info"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 7mo (Presentación y avances de
-                                        proyecto)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_7mo.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                        <?php break;
-                        case "8": ?>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Formato de tesis</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/word-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/formato_tesis.docx" class="btn btn-info"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 8vo</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_8vo.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                        <?php break;
-                        case "9": ?>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Formato de tesis</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/word-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/formato_tesis.docx" class="btn btn-info"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 9no</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_9no.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                        <?php break;
-                        default: ?>
-                            <!-- Recursos de quinto -->
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Plantilla para la propuesta de Proyecto Terminal
-                                        (PT)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/word-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/plantilla_propuesta_proyecto_terminal.docx"
-                                    class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Guía para el estudiante Propuesta de PT</strong>
-                                </p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/guia_propuesta_pt.pdf" class="btn btn-info"
-                                    target="__blank"><i class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 5to (Propuesta de proyecto)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_5to.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <!-- Recursos de sexto -->
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Plantilla poster</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/powerpoint-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/plantilla_poster.pptx" class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 6to (Poster)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_6to.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <!-- Recursos de septimo -->
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Formato de tesis</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/word-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/formato_tesis.docx" class="btn btn-info"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 7mo (Presentación y avances de
-                                        proyecto)</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_7mo.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <!-- Recursos de octavo -->
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 8vo</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_8vo.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
-                            <!-- Recursos de noveno -->
-                            <div class="recursos__recurso">
-                                <p><strong class="recursos__nombre-recurso">Rúbrica 9no</strong></p>
-                                <img class="recursos__imagen" width="100px" height="100px"
-                                    src="<?= URL ?>src/public/images/pdf-icon.png" alt="">
-                                <a href="<?= URL ?>src/public/documents/rubrica_9no.pdf" class="btn btn-info" target="__blank"><i
-                                        class="fa-solid fa-download"></i> Descargar</a>
-                            </div>
+                        case "5":
+                            foreach ($datos["archivos"]["5to"] as $archivo) {
+                                $nombreArchivo = pathinfo(path: $archivo, flags: PATHINFO_FILENAME);
+                                $extension = pathinfo(path: $archivo, flags: PATHINFO_EXTENSION);
+                                $icono = $datos["iconos"][$extension] ?? "file-icon.png";
+                    ?>
+                                <div class="recursos__recurso">
+                                    <p><strong class="recursos__nombre-recurso"><?= $nombreArchivo ?></strong></p>
+                                    <img class="recursos__imagen" width="100px" height="100px"
+                                        src="<?= URL ?>src/public/images/<?= $icono ?>" alt="">
+                                    <a href="<?= $archivo ?>"
+                                        class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
+                                </div>
+                            <?php } ?>
+                            <?php break;
+                        case "6":
+                            foreach ($datos["archivos"]["6to"] as $archivo) {
+                                $nombreArchivo = pathinfo(path: $archivo, flags: PATHINFO_FILENAME);
+                                $extension = pathinfo(path: $archivo, flags: PATHINFO_EXTENSION);
+                                $icono = $datos["iconos"][$extension] ?? "file-icon.png";
+                            ?>
+                                <div class="recursos__recurso">
+                                    <p><strong class="recursos__nombre-recurso"><?= $nombreArchivo ?></strong></p>
+                                    <img class="recursos__imagen" width="100px" height="100px"
+                                        src="<?= URL ?>src/public/images/<?= $icono ?>" alt="">
+                                    <a href="<?= $archivo ?>"
+                                        class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
+                                </div>
+                            <?php } ?>
+                            <?php break;
+                        case "7":
+                            foreach ($datos["archivos"]["7mo"] as $archivo) {
+                                $nombreArchivo = pathinfo(path: $archivo, flags: PATHINFO_FILENAME);
+                                $extension = pathinfo(path: $archivo, flags: PATHINFO_EXTENSION);
+                                $icono = $datos["iconos"][$extension] ?? "file-icon.png";
+                            ?>
+                                <div class="recursos__recurso">
+                                    <p><strong class="recursos__nombre-recurso"><?= $nombreArchivo ?></strong></p>
+                                    <img class="recursos__imagen" width="100px" height="100px"
+                                        src="<?= URL ?>src/public/images/<?= $icono ?>" alt="">
+                                    <a href="<?= $archivo ?>"
+                                        class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
+                                </div>
+                            <?php } ?>
+                            <?php break;
+                        case "8":
+                            foreach ($datos["archivos"]["8vo"] as $archivo) {
+                                $nombreArchivo = pathinfo(path: $archivo, flags: PATHINFO_FILENAME);
+                                $extension = pathinfo(path: $archivo, flags: PATHINFO_EXTENSION);
+                                $icono = $datos["iconos"][$extension] ?? "file-icon.png";
+                            ?>
+                                <div class="recursos__recurso">
+                                    <p><strong class="recursos__nombre-recurso"><?= $nombreArchivo ?></strong></p>
+                                    <img class="recursos__imagen" width="100px" height="100px"
+                                        src="<?= URL ?>src/public/images/<?= $icono ?>" alt="">
+                                    <a href="<?= $archivo ?>"
+                                        class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
+                                </div>
+                            <?php } ?>
+                            <?php break;
+                        case "9":
+                            foreach ($datos["archivos"]["9no"] as $archivo) {
+                                $nombreArchivo = pathinfo(path: $archivo, flags: PATHINFO_FILENAME);
+                                $extension = pathinfo(path: $archivo, flags: PATHINFO_EXTENSION);
+                                $icono = $datos["iconos"][$extension] ?? "file-icon.png";
+                            ?>
+                                <div class="recursos__recurso">
+                                    <p><strong class="recursos__nombre-recurso"><?= $nombreArchivo ?></strong></p>
+                                    <img class="recursos__imagen" width="100px" height="100px"
+                                        src="<?= URL ?>src/public/images/<?= $icono ?>" alt="">
+                                    <a href="<?= $archivo ?>"
+                                        class="btn btn-info"><i class="fa-solid fa-download"></i> Descargar</a>
+                                </div>
+                            <?php } ?>
+                            <?php break;
+                        default:
+                            $archivosUnicos = [];
+
+                            foreach ($datos["archivos"] as $semestre => $files) {
+                                foreach ($files as $file) {
+                                    $filename = basename($file);
+
+                                    if (!isset($archivosUnicos[$filename])) {
+                                        $archivosUnicos[$filename] = [
+                                            "semestres" => [$semestre],
+                                            "archivo"   => $file
+                                        ];
+                                    } else {
+                                        if (!in_array($semestre, $archivosUnicos[$filename]["semestres"])) {
+                                            $archivosUnicos[$filename]["semestres"][] = $semestre;
+                                        }
+                                    }
+                                }
+                            }
+
+                            foreach ($archivosUnicos as $objetoArchivo) {
+                                $archivo = $objetoArchivo["archivo"];
+                                $semestres = $objetoArchivo["semestres"];
+                                $semestresTexto = implode(', ', $semestres);
+
+                                $nombreArchivo = pathinfo(path: $archivo, flags: PATHINFO_FILENAME);
+                                $extension = pathinfo(path: $archivo, flags: PATHINFO_EXTENSION);
+                                $icono = $datos["iconos"][$extension] ?? "file-icon.png";
+                            ?>
+                                <div class="recursos__recurso">
+                                    <p>
+                                        <strong class="recursos__nombre-recurso"><?= $nombreArchivo ?></strong>
+                                        <br>
+                                        <small>Semestres: <?= $semestresTexto ?></small>
+                                    </p>
+                                    <img class="recursos__imagen" width="100px" height="100px"
+                                        src="<?= URL ?>src/public/images/<?= $icono ?>" alt="">
+                                    <div class="recursos__contenedor-botones">
+                                        <?php $semestreDescarga = $semestres[0];
+                                        ?>
+                                        <a href="<?= URL ?>src/public/documents/<?= $semestreDescarga ?>/<?= basename($archivo) ?>"
+                                            class="btn btn-info"><i class="fa-solid fa-download"></i></a>
+                                        <button class="btn btn-warning"
+                                            data-editar-archivo="<?= $archivo ?>"
+                                            data-semestres="<?= $semestresTexto ?>">
+                                            <i class="fa fa-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-danger" data-borrar-archivo="<?= $archivo ?>">
+                                            <i class="fa fa-close"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            <?php } ?>
                     <?php break;
                     } ?>
                 </div>
+
             </section>
         </main>
         <?php require_once __DIR__ . "/../../partials/footer.php" ?>
     </div>
     <?php require_once __DIR__ . "/../../partials/scriptsGenerales.php" ?>
+    <script src="<?= URL ?>src/public/js/pages/recursos_apoyo.js?v=1"></script>
 </body>
 
 </html>

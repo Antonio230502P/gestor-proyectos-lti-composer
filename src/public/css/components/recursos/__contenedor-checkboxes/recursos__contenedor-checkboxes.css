@@ -1,0 +1,4 @@
+.recursos__contenedor-checkboxes {
+    display: flex;
+    justify-content: space-evenly;
+}

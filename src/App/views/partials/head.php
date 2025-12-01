@@ -29,6 +29,8 @@
     <!-- Estilos filtros -->
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/contenedor-filtros/contenedor-filtros.css?v=2">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/contenedor-filtros/__filtro/contenedor-filtros__filtro.css?v=2">
+    <link rel="stylesheet" href="<?= URL ?>src/public/css/components/contenedor-filtros/__select-boton/contenedor-filtros__select-boton.css?v=1">
+    <link rel="stylesheet" href="<?= URL ?>src/public/css/components/contenedor-filtro-texto/contenedor-filtro-texto.css?v=1">
     <!-- Estilos formulario datos -->
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/formulario-datos/__etiqueta/formulario-datos__etiqueta.css?v=2">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/formulario-datos/__control/formulario-datos__control.css?v=2">
@@ -50,6 +52,8 @@
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/rubrica/__contenedor-opcion/rubrica__contenedor-opcion.css?v=2">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/rubrica/__contenedor-calificacion/rubrica__contenedor-calificacion.css?v=2">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/rubrica/__calificacion/rubrica__calificacion.css?v=2">
+    <!-- Estilos contenedor Checkboxes -->
+    <link rel="stylesheet" href="<?= URL ?>src/public/css/components/contenedor-checkboxes/contenedor-checkboxes.css?v=1">
     <!-- Estilos contenedor Radio Buttons -->
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/contenedor-radiobuttons/contenedor-radiobuttons.css?v=2">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/contenedor-radiobuttons/_centrado/contenedor-radiobuttons_centrado.css?v=2">
@@ -83,6 +87,8 @@
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/recursos/__recurso/recursos__recurso.css?v=2">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/recursos/__nombre-recurso/recursos__nombre-recurso.css?v=1">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/recursos/__imagen/recursos__imagen.css?v=1">
+    <link rel="stylesheet" href="<?= URL ?>src/public/css/components/recursos/__contenedor-botones/recursos__contenedor-botones.css?v=1">
+    <link rel="stylesheet" href="<?= URL ?>src/public/css/components/recursos/__contenedor-checkboxes/recursos__contenedor-checkboxes.css?v=1">
     <!-- Estilos para la rúbrica editable -->
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/rubrica-editable/rubrica-editable.css?v=1">
     <link rel="stylesheet" href="<?= URL ?>src/public/css/components/rubrica-editable/__encabezado-opciones/rubrica-editable__encabezado-opciones.css?v=1">

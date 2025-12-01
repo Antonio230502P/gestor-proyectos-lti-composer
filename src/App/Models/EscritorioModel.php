@@ -44,6 +44,7 @@ class EscritorioModel extends Model
                             al1.apellido_materno,
                             ' ',
                             al1.nombre) AS alumno_1,
+                    al1.generacion AS generacion,
                     CONCAT(al2.apellido_paterno,
                             ' ',
                             al2.apellido_materno,
@@ -169,5 +170,34 @@ class EscritorioModel extends Model
         }
 
         return $nombresAlumnos;
+    }
+
+    public function obtenerGeneraciones(): mixed
+    {
+        $sql = "SELECT DISTINCT
+                    generacion
+                FROM
+                    alumnos
+                ORDER BY
+                    SUBSTRING(generacion, -4) DESC,
+                    CASE
+                        WHEN generacion LIKE 'Enero - Junio%' THEN 1
+                        WHEN generacion LIKE 'Julio - Diciembre%' THEN 2
+                        ELSE 3
+                    END DESC";
+
+        $generaciones = $this->dbHelper->obtenerVariosRegistros(
+            sentencia: $sql
+        );
+        $generacionesTexto = [];
+
+        foreach ($generaciones as $generacion) {
+            array_push(
+                $generacionesTexto, // arreglo
+                $generacion["generacion"] //valor a agregar
+            );
+        }
+
+        return $generacionesTexto;
     }
 }

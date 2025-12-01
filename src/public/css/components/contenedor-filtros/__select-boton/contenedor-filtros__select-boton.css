@@ -1,0 +1,4 @@
+.contenedor-filtros__select-boton {
+    display: flex;
+    gap: 8px;
+}

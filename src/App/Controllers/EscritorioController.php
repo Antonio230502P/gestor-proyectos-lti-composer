@@ -17,6 +17,7 @@ class EscritorioController extends Controller
                 "todos_proyectos" => $this->model->obtenerTodosProyectos(),
                 "nombres_todos_proyectos" => $this->model->obtenerNombresTodosProyectos(),
                 "nombres_todos_alumnos" => $this->model->obtenerNombresTodosAlumnos(),
+                "generaciones" => $this->model->obtenerGeneraciones(),
                 "nombres_todos_profesores" => $this->model->obtenerNombresTodosProfesores(),
                 "SIN_ASIGNAR" => "Sin Asignar"
             ]

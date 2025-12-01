@@ -11,6 +11,7 @@
     text-align: center;
     align-items: center;
     transition: all 0.5s;
+    justify-content: space-between;
 }
 
 .recursos__recurso:hover{
