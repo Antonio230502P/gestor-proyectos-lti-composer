@@ -6,7 +6,7 @@ use Esti\GestorProyectosLti\Core\Controller;
 
 class ProyectosController extends Controller
 {
-    private const CAMPOS = [
+    private const array CAMPOS = [
         "id_proyecto",
         "nombre",
         "semestre",
@@ -22,10 +22,11 @@ class ProyectosController extends Controller
     {
         $this->cargarPagina(
             vista: "proyectos",
-            verificarPermisos: fn() => $this->verificarSiElUsuarioEsAdministrador(),
+            verificarPermisos: [$this, 'verificarSiElUsuarioEsAdministrador'],
             obtenerDatos: fn() => [
                 "titulo" => "Proyectos",
                 "alumnos" => $this->model->obtenerAlumnos(),
+                "generaciones" => $this->model->obtenerGeneraciones(),
                 "profesores" => $this->model->obtenerProfesores(),
                 "proyectos" => $this->model->obtenerProyectos(),
                 "MENSAJE_PUESTO_SIN_ASIGNAR" => "Sin asignar"
@@ -33,26 +34,15 @@ class ProyectosController extends Controller
         );
     }
 
-    public function habilitarResultadosVotacion()
-    {
-        echo json_encode($this->model->habilitarResultadosVotacion());
-    }
-
     public function deshabilitarResultadosVotacion()
     {
         echo json_encode($this->model->deshabilitarResultadosVotacion());
     }
 
-    public function activarProyecto(): void
+    public function activarDesactivarProyecto(): void
     {
-        echo json_encode($this->model->activarProyecto($_POST));
+        echo json_encode($this->model->activarDesactivarProyecto($_POST));
     }
-
-    public function desactivarProyecto(): void
-    {
-        echo json_encode($this->model->desactivarProyecto($_POST));
-    }
-
     public function obtenerProyectos(): void
     {
         echo json_encode($this->model->obtenerProyectos());

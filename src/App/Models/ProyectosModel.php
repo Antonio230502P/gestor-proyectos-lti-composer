@@ -50,6 +50,7 @@ class ProyectosModel extends Model
                             al2.apellido_materno,
                             ' ',
                             al2.nombre) AS alumno_2,
+                    al1.generacion AS generacion,
                     al1.nivel_acceso AS nivel_acceso,
                     al1.estatus_academico AS estatus_academico
                 FROM
@@ -202,7 +203,7 @@ class ProyectosModel extends Model
 
     public function activarDesactivarProyecto(array $datos): bool
     {
-        $sql = "CALL sp_activar_desactivar_proyecto(:id_proyecto, :proyecto_activo);";
+        $sql = "CALL sp_activar_o_desactivar_proyecto(:id_proyecto, :proyecto_activo);";
 
         $parametros = [
             "id_proyecto" => $datos["id_proyecto"],
@@ -213,5 +214,34 @@ class ProyectosModel extends Model
             sentencia: $sql,
             parametros: $parametros
         );
+    }
+
+    public function obtenerGeneraciones(): mixed
+    {
+        $sql = "SELECT DISTINCT
+                    generacion
+                FROM
+                    alumnos
+                ORDER BY
+                    SUBSTRING(generacion, -4) DESC,
+                    CASE
+                        WHEN generacion LIKE 'Enero - Junio%' THEN 1
+                        WHEN generacion LIKE 'Julio - Diciembre%' THEN 2
+                        ELSE 3
+                    END DESC";
+
+        $generaciones = $this->dbHelper->obtenerVariosRegistros(
+            sentencia: $sql
+        );
+        $generacionesTexto = [];
+
+        foreach ($generaciones as $generacion) {
+            array_push(
+                $generacionesTexto, // arreglo
+                $generacion["generacion"] //valor a agregar
+            );
+        }
+
+        return $generacionesTexto;
     }
 }

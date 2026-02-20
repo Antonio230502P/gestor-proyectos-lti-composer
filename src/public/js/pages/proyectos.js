@@ -5,6 +5,8 @@
     const botonesMostrar = document.querySelectorAll("[data-btn-mostrar]");
     const botonesActivar = document.querySelectorAll("[data-btn-activar]");
     const botonesDesactivar = document.querySelectorAll("[data-btn-desactivar]");
+    const btnLimpiarFiltros = document.querySelector("[data-btnLimpiarFiltros]")
+    const botonesLimpiarFiltrosIndividuales = document.querySelectorAll("[data-btnLimpiarFiltro]")
 
     window.mostrar = (id) => mostrar(id);
     window.desactivar = (id) => desactivar(id);
@@ -28,6 +30,7 @@
     $("[data-selectFormulario='4']").select2({ width: "100%" });
     $("[data-selectFormulario='5']").select2({ width: "100%" });
     $("[data-selectFormulario='6']").select2({ width: "100%" });
+    $("[data-selectFormulario='7']").select2({ width: "100%" });
     $("[data-selectFormulario='7']").select2({ width: "100%" });
 
     btnAgregar.onclick = () => mostrarform(true);
@@ -59,6 +62,7 @@
     const filtros = [
       $("[data-filtro='proyecto']"),
       $("[data-filtro='alumno']"),
+      $("[data-filtro='generacion']"),
       $("[data-filtro='semestre']"),
       $("[data-filtro='condicion']"),
       $("[data-filtro='profesor']"),
@@ -305,37 +309,45 @@
 
       // Añade las nuevas validaciones al DataTable
       proyectos.forEach((proyecto) => {
+        const contenedorBotones = document.createElement("div");
+        contenedorBotones.classList.add("tabla__contenedor-botones");
+
+        const botonEditar = document.createElement("button");
+        botonEditar.classList.add("btn", "btn-warning");
+        botonEditar.innerHTML = `<li class="fa fa-pencil"></li>`;
+        botonEditar.onclick = () => mostrar(proyecto.id_proyecto);
+        contenedorBotones.appendChild(botonEditar);
+        
+        if(proyecto.nivel_acceso == "A"){
+          const botonDesactivar = document.createElement("button");
+          botonDesactivar.classList.add("btn", "btn-danger");
+          botonDesactivar.innerHTML = `<li class="fa fa-close"></li>`;
+          botonDesactivar.onclick = () => activarDesactivarProyectos(proyecto.id_proyecto, 'desactivar');
+          contenedorBotones.appendChild(botonDesactivar);
+        }
+        else{
+          const botonActivar = document.createElement("button");
+          botonActivar.classList.add("btn", "btn-primary");
+          botonActivar.innerHTML = `<li class="fa fa-check"></li>`;
+          botonActivar.onclick = () => activarDesactivarProyectos(proyecto.id_proyecto, 'activar');
+          contenedorBotones.appendChild(botonActivar);
+        }
+
         tablaProyectos.row
           .add([
-            `
-                <div class="tabla__contenedor-botones">
-                    <button class="btn btn-warning"
-                        onclick="mostrar('${proyecto.id_proyecto}')">
-                        <li class="fa fa-pencil"></li>
-                    </button>
-                    ${
-                      proyecto.estado == "1"
-                        ? `<button class="btn btn-danger" onclick="activarDesactivarProyecto('${proyecto.id_proyecto}', 'desactivar')">
-                        <li class="fa fa-close"></li>
-                    </button>`
-                        : `<button class="btn btn-primary" onclick="activarDesactivarProyecto('${proyecto.id_proyecto}'), 'activar')">
-                        <li class="fa fa-check"></li>
-                    </button>`
-                    }
-                </div>
-            `,
+            contenedorBotones,
             proyecto.nombre_proyecto,
-            proyecto.alumno2 === null
-              ? proyecto.alumno1
-              : `${proyecto.alumno1}, ${proyecto.alumno2}`,
+            proyecto.alumno_2 === null
+              ? proyecto.alumno_1
+              : `${proyecto.alumno_1}, ${proyecto.alumno_2}`,
             `<div style="text-align: center;">${proyecto.semestre}</div>`,
-            proyecto.regular == "1" ? "Regular" : "Irregular",
+            proyecto.estatus_academico == "R" ? "Regular" : "Irregular",
             proyecto.director === null ? "Sin asignar" : proyecto.director,
             proyecto.codirector === null ? "Sin asignar" : proyecto.codirector,
-            proyecto.sinodal1 === null ? "Sin asignar" : proyecto.sinodal1,
-            proyecto.sinodal2 === null ? "Sin asignar" : proyecto.sinodal2,
+            proyecto.sinodal_1 === null ? "Sin asignar" : proyecto.sinodal_1,
+            proyecto.sinodal_2 === null ? "Sin asignar" : proyecto.sinodal_2,
             `<img data-qr="${proyecto.id_proyecto}" alt="QR Code">`,
-            proyecto.estado == "1"
+            proyecto.nivel_acceso == "1"
               ? `<span class="label bg-green">Activado</span>`
               : `<span class="label bg-red">Desactivado</span>`,
           ])
@@ -397,12 +409,14 @@
       });
 
       if (respuestaConfirmacion) {
-        let id_proyecto = new FormData();
-        id_proyecto.append("id_proyecto", idproyecto);
+        let proyectoAccion = new FormData();
+        proyectoAccion.append("id_proyecto", idproyecto);
+        proyectoAccion.append("proyecto_activo", accion === "activar" ? 1 : 0);
 
-        let peticion = await fetch(`proyectos/${accion}Proyecto`, {
+
+        let peticion = await fetch(`proyectos/activarDesactivarProyecto`, {
           method: "POST",
-          body: id_proyecto,
+          body: proyectoAccion,
         });
 
         let accionCompletada = await peticion.json();
@@ -452,6 +466,23 @@
     const observer = new MutationObserver((mutationsList, observer) =>
       generarCodigosQR()
     );
+
+    // 4. ACTUALIZACIÓN EN btnLimpiarFiltros
+        btnLimpiarFiltros.onclick = () => {
+            // Recorre los 6 filtros
+            filtrosTabla1.forEach((filtro, posicion) => {
+                filtro.val("").trigger("change")
+                
+                // Solo limpia el filtro por columna si es uno de ellos (posicion 0 a 3)
+                // Los filtros de busqueda personalizada (4 y 5) se limpian con .val("").trigger("change") y el draw general
+                if (posicion <= 3) {
+                     tablaProyectos1.column(posicion).search("").draw()
+                }
+            });
+            
+            // Si el filtro de 'profesor1' (posicion 5) usa la búsqueda personalizada, necesitas un draw final.
+            tablaProyectos1.draw()
+        }
 
     // Configura el observer para observar cambios en los hijos del tbody
     observer.observe(tbody, { childList: true, subtree: true });
